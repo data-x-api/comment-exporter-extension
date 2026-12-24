@@ -545,6 +545,9 @@ export function threaded(job: Job): Item[] {
   return job.rows.flatMap((row) => [row, ...(under.get(row.id) ?? [])]);
 }
 
+// A search that came to its end with less than was asked for: there is no more of it to have.
+export const searchedOut = (job: Job): boolean => job.kind === "search" && job.ended === "no_more" && job.rows.length > 0 && job.rows.length < job.want;
+
 // How much of what was asked for is here: comments, posts, or videos turned into text.
 export const gotOf = (job: Job): number => (spoken(job) ? job.clips.filter((clip) => clip.state === "done").length : job.rows.length);
 
@@ -559,7 +562,7 @@ export interface Short {
   clips: number;
 }
 export function shortOf(job: Job): Short | null {
-  const listed = ["comments", "reviews", "posts"].includes(job.kind);
+  const listed = ["comments", "reviews", "posts", "search"].includes(job.kind);
   const list = !listed || job.ended === "items" || job.ended === "no_more" || (job.ended === "max_spend" && job.count >= job.want) ? undefined : (job.ended ?? "unfinished");
   const replies = Object.values(job.threads).reduce((sum, thread) => sum + thread.got, 0) - job.replyRows.length;
   const short: Short = {

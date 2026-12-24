@@ -26,7 +26,7 @@ export interface Address {
 const on = (hosts: string, path: RegExp, more: Omit<Address, "hosts" | "path"> = {}): Address => ({ hosts: hosts.split(" "), path, ...more });
 
 // What a page is, for the words on the screen.
-export type PageKind = "video" | "note" | "post" | "article" | "answer" | "question" | "account" | "channel" | "column" | "community" | "product" | "app" | "business" | "topic" | "book" | "webpage";
+export type PageKind = "video" | "note" | "post" | "article" | "answer" | "question" | "account" | "channel" | "column" | "community" | "product" | "app" | "business" | "topic" | "book" | "search" | "webpage";
 
 // One list of an account's posts: the endpoint, what is fixed about it, and its name where a page has several.
 export interface PostList {
@@ -61,6 +61,11 @@ export interface Page {
   // ID, or whose it is (`author`: the lists of its account).
   opens?: string;
   author?: { lists: readonly PostList[]; transcript?: string };
+  // Export what a search finds: the address gives the words searched for (`query`), and nothing of the page is read.
+  // Its lists are the orders the endpoint has; `tabs` as with posts. `most`: how far one search was seen to go
+  // (2026-12-25, to its end or as deep as customers page), so no size is offered that it does not reach. `say`: what
+  // the results have not got, or how they differ from the page's.
+  search?: { lists: readonly PostList[]; transcript?: string; tabs?: RegExp; most: number; say?: Text };
   // What this very address must not be offered: the endpoint would give something else than the page shows.
   without?: (url: URL) => readonly ("transcript" | "text" | "comments")[];
 }
@@ -69,6 +74,8 @@ export interface Platform {
   id: string;
   name: Text;
   pages: readonly Page[];
+  // A post's address from its ID, for a list that brings posts without theirs.
+  link?: (id: string) => string;
   // The app's short links: they say neither what they name nor which, so the person says which (of the pages whose
   // endpoints take a link), and the service opens the link.
   short?: readonly Address[];
@@ -82,6 +89,17 @@ const re = (text: string, flags = ""): RegExp => new RegExp(text, flags);
 
 const name = (zh: string, en: string): Text => ({ zh, en });
 const VIDEOS = name("视频", "Videos");
+// A search's words in the address: whatever they are, but not nothing.
+const WORDS = /(?<query>[\s\S]*\S[\s\S]*)/;
+const RELEVANT = name("综合", "Relevance");
+const LATEST = name("最新", "Newest");
+const LIKED = name("最多点赞", "Most liked");
+// The orders of a search endpoint, its own default first.
+const orders = (list: string, ...rest: readonly (readonly [sort: string, name: Text, tab?: RegExp])[]): PostList[] => [{ list, name: RELEVANT }, ...rest.map(([sort, called, tab]): PostList => ({ list, with: { sort }, name: called, ...(tab ? { tab } : {}) }))];
+// A tab of a search page that lists something else than posts.
+// Reddit's tabs of a search that are not its posts.
+const NOT_LISTED = /^(?!comments?$|communities$|people$|sr$|user$)/;
+const NOT_POSTS = name("插件导出搜到的作品，不导出搜到的账号、直播等。请切到作品那一栏，再点一下插件图标。", "The extension exports the posts a search finds, not accounts, live streams and the like. Switch to the posts or videos tab, then click the extension icon again.");
 
 export const PLATFORMS: readonly Platform[] = [
   {
@@ -120,16 +138,24 @@ export const PLATFORMS: readonly Platform[] = [
         example: "https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=3846910479511454147",
         reviews: { list: "douyin.shop.products.reviews.list" },
       },
+      {
+        is: "search",
+        at: [on("www.douyin.com douyin.com", /^\/(?:root\/|jingxuan\/)?search\/(?<query>.*\S.*?)\/?$/, { query: { type: /^(?!user$|live$)/ } })],
+        example: "https://www.douyin.com/search/%E9%9C%B2%E8%90%A5%E8%A3%85%E5%A4%87?type=video",
+        search: { lists: orders("douyin.videos.search", ["latest", LATEST, /[?&]sort_type=2\b/], ["popular", LIKED, /[?&]sort_type=1\b/]), transcript: "douyin.videos.transcript.get", most: 500 },
+      },
     ],
+    hints: [{ at: on("www.douyin.com douyin.com", /^\/(?:root\/|jingxuan\/)?search\//), say: NOT_POSTS }],
     short: [on("v.douyin.com", /^\/[\w-]{4,}\/?/)],
   },
   {
     id: "xiaohongshu",
     name: name("小红书", "RedNote (Xiaohongshu)"),
+    link: (id) => `https://www.xiaohongshu.com/explore/${id}`,
     pages: [
       {
         is: "note",
-        at: [on("www.xiaohongshu.com xiaohongshu.com", re(`^/(?:explore|discovery/item)/${HEX}`)), on("www.xiaohongshu.com xiaohongshu.com", re(`^/user/profile/[0-9a-f]{24}/${HEX}`))],
+        at: [on("www.xiaohongshu.com xiaohongshu.com", re(`^/(?:explore|discovery/item|search_result)/${HEX}`)), on("www.xiaohongshu.com xiaohongshu.com", re(`^/user/profile/[0-9a-f]{24}/${HEX}`))],
         example: "https://www.xiaohongshu.com/explore/6ac76250000000000a021233",
         comments: { list: "xiaohongshu.notes.comments.list", replies: "xiaohongshu.comments.replies.list" },
         transcript: "xiaohongshu.videos.transcript.get",
@@ -146,6 +172,17 @@ export const PLATFORMS: readonly Platform[] = [
         at: [on("www.xiaohongshu.com xiaohongshu.com", re(`^/goods-detail/${HEX}`))],
         example: "https://www.xiaohongshu.com/goods-detail/67bc0378a2e72600153d3ed1",
         reviews: { list: "xiaohongshu.shop.products.reviews.list" },
+      },
+      {
+        is: "search",
+        at: [on("www.xiaohongshu.com xiaohongshu.com", /^\/search_result\/?$/, { query: { keyword: WORDS } })],
+        example: "https://www.xiaohongshu.com/search_result?keyword=%E9%9C%B2%E8%90%A5%E8%A3%85%E5%A4%87",
+        search: {
+          lists: orders("xiaohongshu.notes.search", ["latest", LATEST], ["popular", LIKED], ["most_comments", name("最多评论", "Most commented")], ["most_favorites", name("最多收藏", "Most saved")]),
+          transcript: "xiaohongshu.videos.transcript.get",
+          most: 1_000,
+          say: name("正文是搜索结果里显示的摘录，要全文就打开那篇存成 Markdown。链接在电脑上打不开时，用手机小红书打开。", "The text is the excerpt shown in the results; for a note's whole text, open it and save it as Markdown. If a link doesn't open on a computer, open it in the RedNote app."),
+        },
       },
     ],
     short: [on("xhslink.com xhslink.cn", /^\/[\w/-]{3,}/)],
@@ -174,7 +211,20 @@ export const PLATFORMS: readonly Platform[] = [
         example: "https://space.bilibili.com/8047632",
         posts: { lists: [{ list: "bilibili.users.videos.list", name: VIDEOS, videos: true }, { list: "bilibili.users.posts.list", name: name("动态", "Updates"), tab: /\/dynamic/, noWords: true }], transcript: "bilibili.videos.transcript.get", tabs: /\/(article|channel|lists|favlist|bangumi|relation)/ },
       },
+      {
+        is: "search",
+        at: [on("search.bilibili.com", /^\/(?:all|video)?\/?$/, { query: { keyword: WORDS } }), on("m.bilibili.com", /^\/search\/?$/, { query: { keyword: WORDS } })],
+        example: "https://search.bilibili.com/all?keyword=%E6%9C%BA%E6%A2%B0%E9%94%AE%E7%9B%98",
+        search: {
+          lists: orders("bilibili.videos.search", ["latest", LATEST, /[?&]order=pubdate\b/], ["popular", name("最多播放", "Most viewed"), /[?&]order=click\b/]),
+          tabs: /[?&]order=(dm|stow|scores)\b/,
+          transcript: "bilibili.videos.transcript.get",
+          most: 1_000,
+          say: name("只取视频。一个搜索词通常能取到 800 条左右。", "Videos only. One search usually reaches about 800."),
+        },
+      },
     ],
+    hints: [{ at: on("search.bilibili.com", /^\//, { query: { keyword: WORDS } }), say: NOT_POSTS }],
     short: [on("b23.tv", /^\/\w{4,}/)],
   },
   {
@@ -234,9 +284,16 @@ export const PLATFORMS: readonly Platform[] = [
         opens: "kuaishou.videos.get",
         author: { lists: [{ list: "kuaishou.users.videos.list", videos: true }], transcript: "kuaishou.videos.transcript.get" },
       },
+      {
+        is: "search",
+        at: [on("www.kuaishou.com kuaishou.com", /^\/search(?:\/video)?\/?$/, { query: { searchKey: WORDS } })],
+        example: "https://www.kuaishou.com/search/video?searchKey=%E9%9C%B2%E8%90%A5%E8%A3%85%E5%A4%87",
+        search: { lists: orders("kuaishou.videos.search", ["latest", LATEST], ["popular", LIKED]), transcript: "kuaishou.videos.transcript.get", most: 100 },
+      },
     ],
     short: [on("v.kuaishou.com", /^\/\w{4,}/)],
     hints: [
+      { at: on("www.kuaishou.com kuaishou.com", /^\/search\//), say: NOT_POSTS },
       {
         at: on("www.kuaishou.com kuaishou.com", /^\/profile\//),
         say: name("快手主页的网址里没有账号编号。打开这个账号的任意一条视频再点插件，就能导出它的作品。", "A Kuaishou profile's address doesn't carry the account's number. Open any video of this account and click the extension there to export its videos."),
@@ -265,14 +322,37 @@ export const PLATFORMS: readonly Platform[] = [
         example: "https://weibo.com/u/2803301701",
         posts: { lists: [{ list: "weibo.users.posts.list" }], transcript: "weibo.posts.transcript.get" },
       },
+      {
+        is: "search",
+        at: [on("s.weibo.com", /^\/(?:weibo|realtime|hot)\/?$/, { query: { q: WORDS } }), on("m.weibo.cn", /^\/search\/?$/, { query: { containerid: /^100103type=(?:1|60|61)&q=(?<query>[^&]*[^&\s][^&]*)/ } })],
+        example: "https://s.weibo.com/weibo?q=%E9%9C%B2%E8%90%A5%E8%A3%85%E5%A4%87",
+        search: {
+          lists: [{ list: "weibo.posts.search" }],
+          transcript: "weibo.posts.transcript.get",
+          most: 500,
+          say: name("按发布时间排，新的在前。最前面 10 条左右带点赞、评论和转发数，后面的没有；长微博只有前半截。", "Newest first. About the first 10 have likes, comments and reposts; those after them don't. A long post is cut short."),
+        },
+      },
     ],
+    hints: [{ at: on("s.weibo.com", /^\//, { query: { q: WORDS } }), say: NOT_POSTS }],
   },
-  // Not offered, and said so: a link of it is not read as any web page, which would be its sign-in wall.
+  // Only its search is offered, and said so: a link of it is not read as any web page, which would be its sign-in wall.
   {
     id: "zhihu",
     name: name("知乎", "Zhihu"),
-    pages: [],
-    hints: [{ at: on("www.zhihu.com zhihu.com zhuanlan.zhihu.com", /^\//), say: name("知乎的内容这里暂时取不了。", "Zhihu can't be fetched here for now.") }],
+    pages: [
+      {
+        is: "search",
+        at: [on("www.zhihu.com zhihu.com", /^\/search\/?$/, { query: { q: WORDS, type: /^(?:content|general)?$/ } })],
+        example: "https://www.zhihu.com/search?type=content&q=%E5%92%96%E5%95%A1%E6%9C%BA%E6%8E%A8%E8%8D%90",
+        search: {
+          lists: orders("zhihu.posts.search", ["latest", LATEST, /[?&]sort=created_time\b/], ["popular", name("最多赞同", "Most upvoted"), /[?&]sort=upvoted_count\b/]),
+          most: 100,
+          say: name("取搜到的回答和文章，一个搜索词通常能取到 100 条左右。", "The answers and articles found. One search usually reaches about 100."),
+        },
+      },
+    ],
+    hints: [{ at: on("www.zhihu.com zhihu.com zhuanlan.zhihu.com", /^\//), say: name("知乎这里只能导出搜索结果。请在知乎搜一个词，再点一下插件图标。", "On Zhihu only search results can be exported. Search for something there, then click the extension icon again.") }],
   },
   {
     id: "toutiao",
@@ -319,6 +399,19 @@ export const PLATFORMS: readonly Platform[] = [
           transcript: "youtube.videos.transcript.get",
         },
       },
+      {
+        is: "search",
+        at: [on("www.youtube.com m.youtube.com youtube.com", /^\/results\/?$/, { query: { search_query: WORDS } })],
+        example: "https://www.youtube.com/results?search_query=camping+coffee",
+        search: {
+          lists: orders("youtube.videos.search", ["popular", name("最多播放", "Most viewed"), /[?&]sp=CAM/]),
+          // Any other filter of the page's.
+          tabs: /[?&]sp=(?!CAM)/,
+          transcript: "youtube.videos.transcript.get",
+          most: 500,
+          say: name("有标题、频道、播放量和时长；搜索结果里没有准确的发布时间和点赞数。", "Title, channel, views and length. Search results carry no exact publish time or likes."),
+        },
+      },
     ],
   },
   {
@@ -347,7 +440,19 @@ export const PLATFORMS: readonly Platform[] = [
         reviews: { list: "tiktok.shop.products.reviews.list" },
       },
       { is: "account", at: [on("www.tiktok.com m.tiktok.com tiktok.com", /^\/@(?<username>[\w.]{2,64})\/?$/)], example: "https://www.tiktok.com/@nasa", posts: { lists: [{ list: "tiktok.users.videos.list" }], transcript: "tiktok.videos.transcript.get" } },
+      {
+        is: "search",
+        at: [on("www.tiktok.com m.tiktok.com tiktok.com", /^\/search(?:\/video)?\/?$/, { query: { q: WORDS } })],
+        example: "https://www.tiktok.com/search?q=camping%20coffee",
+        search: {
+          lists: orders("tiktok.videos.search", ["popular", LIKED], ["latest", LATEST]),
+          transcript: "tiktok.videos.transcript.get",
+          most: 200,
+          say: name("一个搜索词通常能取到 150 条左右。", "One search usually reaches about 150."),
+        },
+      },
     ],
+    hints: [{ at: on("www.tiktok.com m.tiktok.com tiktok.com", /^\/search\//), say: NOT_POSTS }],
     short: [on("vm.tiktok.com vt.tiktok.com", /^\/\w{4,}/), on("www.tiktok.com", /^\/t\/\w{4,}/)],
   },
   {
@@ -368,7 +473,19 @@ export const PLATFORMS: readonly Platform[] = [
         example: "https://www.instagram.com/nasa/",
         posts: { lists: [{ list: "instagram.users.posts.list", name: name("全部帖子", "All posts") }, { list: "instagram.users.posts.list", with: { type: "reel" }, name: name("只要 Reels", "Reels only"), tab: /\/reels/ }], transcript: "instagram.posts.transcript.get", tabs: /\/tagged/ },
       },
+      {
+        is: "search",
+        at: [on("www.instagram.com instagram.com", /^\/explore\/tags\/(?<query>[^/\s]+)\/?$/), on("www.instagram.com instagram.com", /^\/explore\/search\/keyword\/?$/, { query: { q: /^#(?<query>[^\s#]+)$/ } })],
+        example: "https://www.instagram.com/explore/tags/skincare/",
+        search: {
+          lists: [{ list: "instagram.hashtags.search", name: name("全部帖子", "All posts") }, { list: "instagram.hashtags.search", with: { type: "reel" }, name: name("只要 Reels", "Reels only") }],
+          transcript: "instagram.posts.transcript.get",
+          most: 50,
+          say: name("取带这个话题的公开帖子。", "Public posts with this hashtag."),
+        },
+      },
     ],
+    hints: [{ at: on("www.instagram.com instagram.com", /^\/explore\/search\//), say: name("Instagram 可以按话题导出。搜带 # 的词，比如 #skincare，再点一下插件图标。", "On Instagram, search results are exported by hashtag. Search for one, such as #skincare, then click the extension icon again.") }],
   },
   {
     id: "x",
@@ -389,13 +506,32 @@ export const PLATFORMS: readonly Platform[] = [
         example: "https://x.com/NASA",
         posts: { lists: [{ list: "x.users.posts.list", name: name("帖子", "Posts") }, { list: "x.users.posts.list", with: { tab: "replies" }, name: name("回复", "Replies"), tab: /\/with_replies/ }, { list: "x.users.posts.list", with: { tab: "media" }, name: name("媒体", "Media"), tab: /\/media/ }], transcript: "x.posts.transcript.get", tabs: /\/(highlights|articles)/ },
       },
+      {
+        is: "search",
+        at: [on("x.com www.x.com twitter.com www.twitter.com mobile.twitter.com", /^\/search\/?$/, { query: { q: WORDS, f: /^(?!user$|list$)/ } })],
+        example: "https://x.com/search?q=camping%20coffee&src=typed_query",
+        search: {
+          lists: [{ list: "x.posts.search", name: name("热门", "Top") }, { list: "x.posts.search", with: { sort: "latest" }, name: LATEST, tab: /[?&]f=live\b/ }],
+          tabs: /[?&]f=(media|image|video)\b/,
+          transcript: "x.posts.transcript.get",
+          most: 500,
+          say: name("选“最新”时，一个搜索词通常能取到 100 条左右。", "In the newest order, one search usually reaches about 100."),
+        },
+      },
     ],
+    hints: [{ at: on("x.com www.x.com twitter.com www.twitter.com mobile.twitter.com", /^\/search\/?$/), say: NOT_POSTS }],
   },
   {
     id: "threads",
     name: name("Threads", "Threads"),
     pages: [
       { is: "post", at: [on("www.threads.com www.threads.net threads.com threads.net", /^\/(?:@[\w.]+\/post|t)\/(?<id>[\w-]{5,})/)], example: "https://www.threads.com/t/Dc3vb5DES3i", text: "threads.posts.get" },
+      {
+        is: "search",
+        at: [on("www.threads.com www.threads.net threads.com threads.net", /^\/search\/?$/, { query: { q: WORDS, serp_type: /^(?!profiles$)/ } })],
+        example: "https://www.threads.com/search?q=camping",
+        search: { lists: [{ list: "threads.posts.search" }], most: 20, say: name("一个搜索词最多给 20 条。", "One search gives at most 20.") },
+      },
     ],
     // Its accounts' posts are not offered.
     hints: [{ at: on("www.threads.com www.threads.net threads.com threads.net", /^\/@[\w.]{1,30}\/?$/), say: name("Threads 账号的作品这里暂时取不了。可以打开单条帖子，存成 Markdown。", "A Threads account's posts can't be fetched here for now. Open a single post to save it as Markdown.") }],
@@ -445,7 +581,18 @@ export const PLATFORMS: readonly Platform[] = [
       },
       { is: "channel", at: [on("*.linkedin.com linkedin.com", /^\/company\/(?<username>[^/?]+)/)], example: "https://www.linkedin.com/company/unesco", posts: { lists: [{ list: "linkedin.companies.posts.list" }] } },
       { is: "account", at: [on("*.linkedin.com linkedin.com", /^\/in\/(?<username>[^/?]+)/)], example: "https://www.linkedin.com/in/satyanadella", posts: { lists: [{ list: "linkedin.users.posts.list" }] } },
+      {
+        is: "search",
+        at: [on("www.linkedin.com linkedin.com", /^\/search\/results\/(?:content|all)\/?$/, { query: { keywords: WORDS } })],
+        example: "https://www.linkedin.com/search/results/content/?keywords=ai%20agents",
+        search: {
+          lists: [{ list: "linkedin.posts.search" }],
+          most: 100,
+          say: name("取搜索引擎收录的公开帖子，和站内搜到的不完全一样。", "Public posts as web search engines have them, which is not quite what LinkedIn's own search shows."),
+        },
+      },
     ],
+    hints: [{ at: on("www.linkedin.com linkedin.com", /^\/search\//), say: NOT_POSTS }],
   },
   {
     id: "reddit",
@@ -469,7 +616,25 @@ export const PLATFORMS: readonly Platform[] = [
         posts: { lists: [{ list: "reddit.subreddits.posts.list", name: name("热门", "Hot") }, { list: "reddit.subreddits.posts.list", with: { sort: "latest" }, name: name("最新", "New"), tab: /\/new\b/ }, { list: "reddit.subreddits.posts.list", with: { sort: "popular", window: "all" }, name: name("历史最高分", "Top of all time"), tab: /\/top\b.*[?&]t=all\b/ }], tabs: /\/(top|rising|best)\b/ },
       },
       { is: "account", at: [on("www.reddit.com old.reddit.com new.reddit.com m.reddit.com reddit.com", /^\/(?:user|u)\/(?<username>[\w-]{3,20})/)], example: "https://www.reddit.com/user/nasa/", posts: { lists: [{ list: "reddit.users.posts.list" }] } },
+      {
+        is: "search",
+        at: [on("www.reddit.com old.reddit.com new.reddit.com m.reddit.com reddit.com", /^\/r\/(?<id>\w{2,21})\/search\/?$/, { query: { q: WORDS, type: NOT_LISTED } })],
+        example: "https://www.reddit.com/r/espresso/search/?q=grinder",
+        search: { lists: orders("reddit.subreddits.posts.search", ["latest", LATEST, /[?&]sort=new\b/]), tabs: /[?&](sort=(top|hot|comments)|t=(hour|day|week|month|year))\b/, most: 200, say: name("只搜这个社区，通常能取到 200 条左右。", "This community only. One search usually reaches about 200.") },
+      },
+      {
+        is: "search",
+        at: [on("www.reddit.com old.reddit.com new.reddit.com m.reddit.com reddit.com", /^\/search\/?$/, { query: { q: WORDS, type: NOT_LISTED } })],
+        example: "https://www.reddit.com/search/?q=espresso%20machine",
+        search: {
+          lists: orders("reddit.posts.search", ["latest", LATEST, /[?&]sort=new\b/], ["popular", name("最高分", "Top"), /[?&]sort=top\b(?!.*[?&]t=(hour|day|week|month|year)\b)/]),
+          tabs: /[?&](sort=(hot|comments)|t=(hour|day|week|month|year))\b/,
+          most: 200,
+          say: name("一个搜索词通常能取到 130 条左右。", "One search usually reaches about 130."),
+        },
+      },
     ],
+    hints: [{ at: on("www.reddit.com old.reddit.com new.reddit.com m.reddit.com reddit.com", /^\/(?:r\/\w+\/)?search\/?$/), say: NOT_POSTS }],
     short: [on("www.reddit.com reddit.com", /^\/r\/\w+\/s\/\w+/)],
   },
   {
@@ -528,8 +693,8 @@ export function capabilitiesOf(platforms: readonly Platform[] = PLATFORMS): stri
   const all = new Set<string>([WEB.text]);
   for (const { pages } of platforms) {
     for (const page of pages) {
-      const lists = [...(page.posts?.lists ?? []), ...(page.author?.lists ?? [])].map((each) => each.list);
-      for (const id of [page.comments?.list, page.comments?.replies, page.reviews?.list, page.transcript, page.text, page.opens, page.posts?.transcript, page.author?.transcript, ...lists]) if (id) all.add(id);
+      const lists = [...(page.posts?.lists ?? []), ...(page.author?.lists ?? []), ...(page.search?.lists ?? [])].map((each) => each.list);
+      for (const id of [page.comments?.list, page.comments?.replies, page.reviews?.list, page.transcript, page.text, page.opens, page.posts?.transcript, page.author?.transcript, page.search?.transcript, ...lists]) if (id) all.add(id);
     }
   }
   return [...all].sort();

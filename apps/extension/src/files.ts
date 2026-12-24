@@ -2,9 +2,9 @@
 // Markdown. A column nobody has a value in is left out. A commenter is given by the name shown, never by the account's
 // ID, as on the site's own exports.
 import type { Item } from "./api.js";
-import type { Text } from "./platforms.js";
-import { gotOf, shortOf, threaded, type Job } from "./run.js";
-import { sayBill, sayShort } from "./text.js";
+import { PLATFORMS, type Text } from "./platforms.js";
+import { gotOf, searchedOut, shortOf, threaded, type Job } from "./run.js";
+import { sayBill, saySearchedOut, sayShort } from "./text.js";
 import { zip } from "./zip.js";
 
 export type Lang = "zh" | "en";
@@ -87,6 +87,13 @@ const CLIPS: readonly Column[] = [
   c("编号", "ID", (row) => words(row.id), 22),
 ];
 
+// A post that came without its address gets it from its ID, where the platform's can be made so.
+function linked(job: Job, post: Item): Item {
+  const link = PLATFORMS.find((each) => each.id === job.platform)?.link;
+  const id = words(post.id);
+  return link && id && !words(post.url) ? { ...post, url: link(id) } : post;
+}
+
 // The rows of a job as they are shown and written: replies under their comment, the author only where there are more
 // than one, a video's words beside it. `say` words an error (text.ts).
 export function rowsOf(job: Job, lang: Lang, say: (error: { code: string }) => string = (error) => error.code): Item[] {
@@ -97,14 +104,15 @@ export function rowsOf(job: Job, lang: Lang, say: (error: { code: string }) => s
     const kinds = lang === "zh" ? ["评论", "回复"] : ["Comment", "Reply"];
     return mixed ? rows.map((row) => ({ ...row, kind: kinds[row.root_id || row.parent_id ? 1 : 0] })) : rows.map((row) => ({ ...row, root_id: null, parent_id: null }));
   }
-  if (job.kind === "posts") {
+  if (job.kind === "posts" || job.kind === "search") {
     const authors = new Set(job.rows.map((row) => row.author?.name ?? row.author?.username));
-    return authors.size > 1 ? job.rows.map((row) => ({ ...row, by: words(row.author?.name) ?? words(row.author?.username) })) : job.rows;
+    const rows = job.rows.map((row) => linked(job, row));
+    return authors.size > 1 || job.kind === "search" ? rows.map((row) => ({ ...row, by: words(row.author?.name) ?? words(row.author?.username) })) : rows;
   }
-  if (job.kind === "transcripts") return job.clips.map((clip) => ({ ...clip.post, words: clip.state === "done" ? clip.text?.text : null, said: clip.error ? say(clip.error) : null }));
+  if (job.kind === "transcripts") return job.clips.map((clip) => ({ ...linked(job, clip.post), words: clip.state === "done" ? clip.text?.text : null, said: clip.error ? say(clip.error) : null }));
   return job.rows;
 }
-const COLUMNS = { comments: COMMENTS, reviews: REVIEWS, posts: POSTS, transcripts: CLIPS } as const;
+const COLUMNS = { comments: COMMENTS, reviews: REVIEWS, posts: POSTS, search: POSTS, transcripts: CLIPS } as const;
 
 export function sheetOf(job: Job, lang: Lang, say?: (error: { code: string }) => string): Sheet {
   const rows = rowsOf(job, lang, say);
@@ -114,13 +122,29 @@ export function sheetOf(job: Job, lang: Lang, say?: (error: { code: string }) =>
   return { columns: kept.map(({ column }) => ({ name: column.name[lang], wide: column.wide ?? 12 })), rows: rows.map((_, index) => kept.map(({ cells }) => cells[index]!)) };
 }
 
+// What other people wrote is never a formula: an apostrophe before what a spreadsheet would run.
+const unrun = (value: Cell): string => (value === null ? "" : typeof value === "string" && /^\s*[=+\-@\t\r＝＋－＠]/.test(value) ? `'${value}` : String(value));
+
 // --- CSV: opened by Excel as UTF-8, no cell read as a formula ----------------------------------------------------------
 function csvCell(value: Cell): string {
-  const text = value === null ? "" : String(value);
-  const safe = typeof value === "string" && /^\s*[=+\-@\t\r＝＋－＠]/.test(text) ? `'${text}` : text;
+  const safe = unrun(value);
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 export const csvOf = (sheet: Sheet): string => `\uFEFF${[sheet.columns.map((column) => column.name), ...sheet.rows].map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
+
+// --- pasted into a spreadsheet: the same table twice, as text and as HTML, and each takes the one it reads best -------
+// A cell stays one cell: line breaks and tabs in it are a space.
+const oneLine = (value: Cell): string => unrun(typeof value === "string" ? value.replace(/\s*[\t\n\v\f\r\u0085\u2028\u2029]+\s*/g, " ").trim() : value);
+// A quote at its start would open a cell that runs on over the ones after it.
+const tsvCell = (value: Cell): string => oneLine(value).replace(/^"[\s\S]*$/, (text) => `"${text.replaceAll('"', '""')}"`);
+export const tsvOf = (sheet: Sheet): string => [sheet.columns.map((column) => column.name), ...sheet.rows].map((row) => row.map(tsvCell).join("\t")).join("\n");
+export function htmlOf(given: Sheet, on = "+"): string {
+  const sheet = spread(given, on);
+  // Text is said to be text: an ID of twenty digits is not a number to be rounded.
+  const cell = (value: Cell): string => (typeof value === "string" ? `<td style="mso-number-format:'\\@'">${xml(oneLine(value))}</td>` : `<td>${oneLine(value)}</td>`);
+  const rows = [sheet.columns.map((column) => column.name), ...sheet.rows].map((row) => `<tr>${row.map(cell).join("")}</tr>`);
+  return `<meta charset="utf-8"><table>${rows.join("")}</table>`;
+}
 
 // --- Excel: the least an .xlsx has to hold. Text is written as text, so nothing in it is a formula, and an ID of many
 // digits stays the ID ------------------------------------------------------------------------------------------------
@@ -224,14 +248,14 @@ export function spokenOf(item: Item, lang: Lang, post: Item, level = 1, unnamed 
 export function bodyOf(job: Job, lang: Lang, heading: string, say?: (error: { code: string }) => string): string {
   if (job.kind === "text") return articleOf(job.rows[0] ?? {}, lang, job.link);
   if (job.kind === "transcript") return spokenOf(job.clips[0]?.text ?? {}, lang, { url: job.link }, 1, heading);
-  if (job.kind === "transcripts") return `# ${heading}\n\n${job.clips.filter((clip) => clip.state === "done").map((clip) => spokenOf(clip.text ?? {}, lang, clip.post, 2)).join("\n")}`;
+  if (job.kind === "transcripts") return `# ${heading}\n\n${job.clips.filter((clip) => clip.state === "done").map((clip) => spokenOf(clip.text ?? {}, lang, linked(job, clip.post), 2)).join("\n")}`;
   return `# ${heading}\n\n${tableOf(sheetOf(job, lang, say))}\n`;
 }
 const fetchedAt = (job: Job): string => when(new Date(job.finishedAt ?? Date.now()).toISOString()) ?? "";
 export function markdownOf(job: Job, lang: Lang, heading: string, say?: (error: { code: string }) => string): string {
   const short = shortOf(job);
   const source = lang === "zh" ? `数据来源：DataXAPI，取数时间 ${fetchedAt(job)}` : `Data source: DataXAPI, fetched at ${fetchedAt(job)}`;
-  return `${[bodyOf(job, lang, heading, say), "---\n", ...(short ? [`${sayShort(lang, short, job).join(" ")}\n`] : []), `${sayBill(lang, job)}\n`].join("\n")}\n${source}\n`;
+  return `${[bodyOf(job, lang, heading, say), "---\n", ...(short ? [`${sayShort(lang, short, job).join(" ")}\n`] : []), ...(searchedOut(job) ? [`${saySearchedOut(lang, job)}\n`] : []), `${sayBill(lang, job)}\n`].join("\n")}\n${source}\n`;
 }
 
 export function aboutOf(job: Job, lang: Lang, heading: string): [string, string][] {
@@ -240,7 +264,7 @@ export function aboutOf(job: Job, lang: Lang, heading: string): [string, string]
   return [
     [zh ? "说明" : "About", heading],
     [zh ? "链接" : "Link", job.link],
-    [zh ? "条数" : "Rows", String(job.kind === "transcripts" ? job.clips.length : gotOf(job) + job.replyRows.length)],
+    [zh ? "条数" : "Rows", `${job.kind === "transcripts" ? job.clips.length : gotOf(job) + job.replyRows.length}${searchedOut(job) ? (zh ? `（${saySearchedOut(lang, job)}）` : ` (${saySearchedOut(lang, job)})`) : ""}`],
     [zh ? "取数时间" : "Fetched at", fetchedAt(job)],
     [zh ? "时区" : "Time zone", Intl.DateTimeFormat().resolvedOptions().timeZone],
     ...(short ? [[zh ? "没取全" : "Not complete", sayShort(lang, short, job).join(" ")] as [string, string]] : []),

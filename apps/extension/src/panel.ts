@@ -5,14 +5,14 @@ import { consoleUrl, legalUrl, SITE_ORIGIN } from "@dataxapi/definitions/urls";
 import { Api, ApiError, SOURCE, type ApiErrorBody, type Item, type Link } from "./api.js";
 import { browser, clickKey, type Click } from "./browser.js";
 import { entry, money } from "./catalog.js";
-import { aboutOf, bodyOf, clock, csvOf, fileName, markdownOf, rowsOf, sheetOf, tableOf, when, xlsxOf, type Lang } from "./files.js";
+import { aboutOf, bodyOf, clock, csvOf, fileName, htmlOf, markdownOf, rowsOf, sheetOf, tableOf, tsvOf, when, xlsxOf, type Lang } from "./files.js";
 import { approved, askLink, drop, login, refresh, resume, signIn, signOut, type Login } from "./login.js";
 import { actionsOf, listQuote, paramsFor, quoteOf, transcriptQuote, type Action, type Prices } from "./plan.js";
 import { PLATFORMS, WEB, type PostList } from "./platforms.js";
 import { recognise, webTarget, type Recognised, type Target } from "./recognise.js";
-import { answer, askedFor, gotOf, run, shortOf, spentOf, titleOf, type Job } from "./run.js";
+import { answer, askedFor, gotOf, run, searchedOut, shortOf, spentOf, titleOf, type Job } from "./run.js";
 import { forgetAgreed, forgetJob, hasAgreed, keepAgreed, keepJob, keptJobs, keptKey } from "./store.js";
-import { sayBill, sayError, sayPending, sayShort, TEXT } from "./text.js";
+import { sayBill, sayError, sayPending, saySearchedOut, sayShort, TEXT } from "./text.js";
 
 const lang: Lang = browser.i18n.getUILanguage().toLowerCase().startsWith("zh") ? "zh" : "en";
 const t = TEXT[lang];
@@ -152,10 +152,11 @@ function offer(): void {
 }
 
 const SIZES = [20, 50, 100, 200, 500, 1_000, 2_000, 5_000];
+const sizesOf = ({ most = Infinity }: Action): number[] => SIZES.filter((size) => size <= most);
 function choiceOf(action: Action, index: number): Choice {
   const kept = choices.get(index);
   if (kept) return kept;
-  const choice: Choice = { ...(action.tab === null ? {} : { list: action.lists[action.tab ?? 0]! }), items: 100, replies: false };
+  const choice: Choice = { ...(action.tab === null ? {} : { list: action.lists[action.tab ?? 0]! }), items: Math.min(100, sizesOf(action).at(-1)!), replies: false };
   // Within what the balance covers, where it covers less than a hundred.
   const { list } = choice;
   const { balance = Infinity } = login()?.account ?? {};
@@ -180,7 +181,7 @@ function home(): (HTMLElement | null)[] {
       ? h("section", { class: "card" }, h("p", { class: "small mut" }, t.shortAsk), h("div", { class: "seg" }, ...found.choices.map((choice, index) => h("button", { pressed: index === shortPick, on: click(() => ((shortPick = index), (choices = new Map()), offer(), draw()))! }, t.kinds[choice.page.is]))), h("p", { class: "small mut" }, t.shortNote))
       : null;
   return [
-    head(web ? target.platform.name[lang] : t.is(target.platform.name[lang], t.kinds[target.page.is]), target.link),
+    head(web ? target.platform.name[lang] : t.is(target.platform.name[lang], t.kinds[target.page.is]), target.params.query ? t.searched(target.params.query) : target.link),
     seg,
     web ? h("p", { class: "small mut" }, t.notThisPlatform) : null,
     whole ? h("label", { class: "check" }, h("input", { type: "checkbox", checked: withQuery, on: { change: () => ((withQuery = !withQuery), offer(), draw()) } }), h("span", null, t.keepQuery, h("small", null, whole))) : null,
@@ -198,21 +199,22 @@ function actionCard(target: Target, action: Action, index: number): HTMLElement 
   const choice = choiceOf(action, index);
   const { list } = choice;
   const again = (): void => draw();
-  const listed = action.kind === "comments" || action.kind === "reviews" || action.kind === "posts";
+  const listed = action.kind !== "transcript" && action.kind !== "text";
   const quote = list && quoteOf(prices, action, { ...choice, list });
   const paused = [list?.list, action.opens?.capability].some((id) => id && prices[id]?.paused);
   const minute = list ? (prices[list.list] ?? entry(list.list).price).minute : 0;
-  const about = action.kind === "text" && target.platform.id === "web" ? t.about.textWeb : action.kind === "posts" && action.transcript ? t.about.postsText : t.about[action.kind];
+  const about = action.kind === "text" && target.platform.id === "web" ? t.about.textWeb : (action.kind === "posts" || action.kind === "search") && action.transcript ? t.about[`${action.kind}Text`] : t.about[action.kind];
   const cost = !quote ? t.chooseFirst : paused ? t.paused : !priced ? t.checking : action.kind === "transcript" && minute > 0 ? t.costMinute(money(quote.about), money(quote.most), money(minute)) : t.cost(money(quote.about), money(quote.most));
   const options: Child[] = [];
   if (action.lists.length > 1)
     options.push(
-      h("label", null, t.which, h("select", { on: { change: (event) => ((choice.list = action.lists[Number((event.target as HTMLSelectElement).value)]!), again()) } }, ...(list ? [] : [h("option", { value: "", selected: true, disabled: true }, t.choose)]), ...action.lists.map((each, at) => h("option", { value: String(at), selected: each === list }, each.name?.[lang] ?? "")))),
+      h("label", null, action.kind === "search" && action.lists.some((each) => each.with?.sort) ? t.order : t.which, h("select", { on: { change: (event) => ((choice.list = action.lists[Number((event.target as HTMLSelectElement).value)]!), again()) } }, ...(list ? [] : [h("option", { value: "", selected: true, disabled: true }, t.choose)]), ...action.lists.map((each, at) => h("option", { value: String(at), selected: each === list }, each.name?.[lang] ?? "")))),
     );
-  if (listed) options.push(h("label", null, t.howMany, h("select", { on: { change: (event) => ((choice.items = Number((event.target as HTMLSelectElement).value)), again()) } }, ...SIZES.map((size) => h("option", { value: String(size), selected: size === choice.items }, t.items(size))))));
+  if (listed) options.push(h("label", null, t.howMany, h("select", { on: { change: (event) => ((choice.items = Number((event.target as HTMLSelectElement).value)), again()) } }, ...sizesOf(action).map((size) => h("option", { value: String(size), selected: size === choice.items }, t.items(size))))));
   if (action.replies) options.push(h("label", null, h("input", { type: "checkbox", checked: choice.replies, on: { change: (event) => ((choice.replies = (event.target as HTMLInputElement).checked), again()) } }), t.withReplies));
   if (action.nested) options.push(h("span", { class: "mut" }, t.nested));
   if (action.first && choice.replies) options.push(h("span", { class: "mut" }, t.firstReplies));
+  if (action.say) options.push(h("span", { class: "mut" }, action.say[lang]));
   // Where a store's reviews are of one country, which.
   const place = list ? paramsFor(list.list, target.params, list.with) : {};
   if (place.region) options.push(h("span", { class: "mut" }, t.place(place.region.toUpperCase(), place.lang)));
@@ -269,6 +271,7 @@ async function begin(target: Target, action: Action, choice: Choice): Promise<vo
     platform: target.platform.id,
     page: target.page.is,
     link: target.link,
+    ...(action.kind === "search" ? { title: [target.params.query, list === action.lists[0] ? "" : list.name?.[lang]].filter(Boolean).join(" · ") } : {}),
     capability,
     params: opens ? {} : paramsFor(capability, target.params, list.with),
     ...(opens ? { opens: { capability: opens.capability, read: opens.read, params: paramsFor(opens.capability, target.params), into: paramsFor(capability, {}, list.with) } } : {}),
@@ -351,11 +354,13 @@ function jobView(): (HTMLElement | null)[] {
       trouble,
       pending ? h("div", { class: "note" }, pending, now.state === "done" ? h("a", { href: site(consoleUrl("calls", lang)) }, t.usage) : null) : null,
       short && (got > 0 || short.missing > 0 || pending) ? h("div", { class: "note" }, ...sayShort(lang, short, now).map((line) => h("div", null, line))) : null,
+      searchedOut(now) ? h("p", { class: "small mut" }, saySearchedOut(lang, now)) : null,
       wallet,
       now.state === "paused" ? button(failure && got === 0 ? t.again : t.goOn, () => go(now), { class: `btn wide${got > 0 ? " line" : ""}` }) : null,
-      got > 0 ? h("div", { class: "actions" }, ...(single ? [] : [button(t.excel, () => save(now, "xlsx"), { class: "btn first" }), button(t.csv, () => save(now, "csv"), { class: "btn line" })]), button(t.markdown, () => save(now, "md"), { class: single ? "btn first" : "btn line" }), copyButton(now)) : null,
+      got > 0 ? h("div", { class: "actions" }, ...(single ? [] : [button(t.excel, () => save(now, "xlsx"), { class: "btn first" }), button(t.csv, () => save(now, "csv"), { class: "btn line" })]), button(t.markdown, () => save(now, "md"), { class: single ? "btn first" : "btn line" }), single ? null : tableButton(now), copyButton(now, single)) : null,
+      got > 0 && !single ? h("p", { class: "small mut" }, t.tableNote) : null,
     ),
-    got > 0 ? (single ? prose(now) : now.transcript && now.kind === "posts" ? pickView(now) : previewOf(now)) : null,
+    got > 0 ? (single ? prose(now) : now.transcript && now.kind !== "transcripts" ? pickView(now) : previewOf(now)) : null,
     button(t.another, () => leave(), { class: "text plain" }),
   ];
 }
@@ -449,7 +454,11 @@ async function save(now: Job, form: "xlsx" | "csv" | "md"): Promise<void> {
 
 // As much of it as an AI takes in one message, then what to ask of it.
 const COPY_MOST = 100_000;
-function copyButton(now: Job): HTMLButtonElement {
+const flash = (made: HTMLButtonElement, said: string, back: string): void => {
+  made.textContent = said;
+  setTimeout(() => (made.textContent = back), 1_600);
+};
+function copyButton(now: Job, single: boolean): HTMLButtonElement {
   const made: HTMLButtonElement = button(t.copy, async () => {
     const heading = headingOf(now);
     let text = markdownOf(now, lang, heading, say);
@@ -465,9 +474,22 @@ function copyButton(now: Job): HTMLButtonElement {
     } catch {
       said = t.copyFailed;
     }
-    made.textContent = said;
-    setTimeout(() => (made.textContent = t.copy), 1_600);
-  }, { class: "btn line first" });
+    flash(made, said, t.copy);
+  }, { class: `btn line${single ? " first" : ""}` });
+  return made;
+}
+// The whole table, for a spreadsheet to paste: only onto the clipboard, no other service is spoken to.
+function tableButton(now: Job): HTMLButtonElement {
+  const made: HTMLButtonElement = button(t.copyTable, async () => {
+    const sheet = sheetOf(now, lang, say);
+    const forms = { "text/plain": tsvOf(sheet), "text/html": htmlOf(sheet, lang === "zh" ? "续" : "part") };
+    try {
+      await navigator.clipboard.write([new ClipboardItem(Object.fromEntries(Object.entries(forms).map(([type, text]) => [type, new Blob([text], { type })])))]);
+      flash(made, t.tableCopied(sheet.rows.length), t.copyTable);
+    } catch {
+      flash(made, t.copyFailed, t.copyTable);
+    }
+  }, { class: "btn line" });
   return made;
 }
 

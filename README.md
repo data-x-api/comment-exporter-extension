@@ -1,10 +1,10 @@
-# 怎么把抖音、小红书评论导出成 Excel？装个浏览器插件，打开网页点一下
+# 怎么把小红书、抖音、B站的评论和笔记导出成 Excel？装个浏览器插件，打开网页点一下
 
-打开一条视频或一篇笔记，点一下插件图标，在侧边栏里导出评论，把视频转成文字。也能导出一个账号的作品，把文章存成 Markdown。
+打开一条视频或一篇笔记，点一下插件图标，在侧边栏里导出评论，把视频转成文字。打开博主主页，导出他的全部笔记或视频。打开搜索页，导出这个关键词的搜索结果。结果存成 Excel、CSV，或者直接贴进飞书表格。
 
-支持抖音、小红书、B 站、公众号、视频号、快手、微博、TikTok、YouTube、Instagram、X、Reddit 等 27 个平台。不用登录这些平台，不用 Cookie。数据由 [DataXAPI](https://dataxapi.com/zh/?ref=gh-comment-exporter-extension) 取回，按次付费：抖音 100 条评论约 $0.01，失败不收费。
+支持抖音、小红书、B 站、公众号、视频号、快手、微博、TikTok、YouTube、Instagram、X、Reddit 等 28 个平台。不用登录这些平台，不用 Cookie。数据由 [DataXAPI](https://dataxapi.com/zh/?ref=gh-comment-exporter-extension) 取回，按次付费：抖音 100 条评论约 $0.01，失败不收费。
 
-[下载插件](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.0.0/dataxapi-chromium-1.0.0.zip) · [拿一个账户：免费试用最多 333 次，不用绑卡](https://dataxapi.com/zh/signin/?button=gh-comment-exporter-extension) · [介绍页](https://dataxapi.com/zh/tools/browser-extension/?ref=gh-comment-exporter-extension) · [English](#english)
+[下载插件](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.0/dataxapi-chromium-1.1.0.zip) · [拿一个账户：免费试用最多 333 次，不用绑卡](https://dataxapi.com/zh/signin/?button=gh-comment-exporter-extension) · [介绍页](https://dataxapi.com/zh/tools/browser-extension/?ref=gh-comment-exporter-extension) · [English](#english)
 
 ![侧边栏列出一条抖音视频能做的事：导出评论、视频转文字、存成 Markdown，每件都写着大约和最多多少钱](screenshots/zh-1.png)
 
@@ -12,15 +12,15 @@
 
 ## 三步装好
 
-1. 下载 [dataxapi-chromium-1.0.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.0.0/dataxapi-chromium-1.0.0.zip)（124 KB），解压。解压出的文件夹放在不会删的地方，比如“文稿”。
+1. 下载 [dataxapi-chromium-1.1.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.0/dataxapi-chromium-1.1.0.zip)（129 KB），解压。解压出的文件夹放在不会删的地方，比如“文稿”。
 2. 打开 `chrome://extensions`（Edge 是 `edge://extensions`），打开“开发者模式”，点“加载未打包的扩展程序”，选刚才解压出的文件夹。旧版 Chrome 上这个按钮叫“加载已解压的扩展程序”，Edge 上叫“加载解压缩的扩展”。
 3. 点工具栏上的拼图图标，把 DataXAPI 固定住。打开一条视频，点 DataXAPI 图标，在侧边栏里登录，点“开始”。
 
-打不开 GitHub 的话，从官网下载同一个包：[https://dataxapi.com/extension/dataxapi-chromium-1.0.0.zip](https://dataxapi.com/extension/dataxapi-chromium-1.0.0.zip)。
+打不开 GitHub 的话，从官网下载同一个包：[https://dataxapi.com/extension/dataxapi-chromium-1.1.0.zip](https://dataxapi.com/extension/dataxapi-chromium-1.1.0.zip)。
 
 第一次用要登录：点“登录 DataXAPI”，在打开的网页里用邮箱或谷歌登录，点“同意”，侧边栏会自动登录。
 
-- Firefox 140 以上可以临时装：下载 [dataxapi-firefox-1.0.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.0.0/dataxapi-firefox-1.0.0.zip)，不用解压。打开 `about:debugging`，点“此 Firefox”，再点“临时加载附加组件…”，选这个 zip。关掉 Firefox 后要重新加载一次。
+- Firefox 140 以上可以临时装：下载 [dataxapi-firefox-1.1.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.0/dataxapi-firefox-1.1.0.zip)，不用解压。打开 `about:debugging`，点“此 Firefox”，再点“临时加载附加组件…”，选这个 zip。关掉 Firefox 后要重新加载一次。
 - 换新版：把新包解压到原来的文件夹，在扩展程序页点一下 DataXAPI 卡片上的重新加载按钮。登录和导出记录都还在。
 
 ## 导出来是这样
@@ -34,7 +34,7 @@
 （略）,好聪明呀，瞬间赋予了灵魂，让人热泪盈眶[流泪],2026-10-10 15:43,2738,1,北京
 ```
 
-可以连回复一起导出，回复排在它回的那条下面。Excel、CSV、Markdown 都能下载，也能连同一句提问复制给 AI。
+可以连回复一起导出，回复排在它回的那条下面。Excel、CSV、Markdown 都能下载，点“复制表格”就能贴进飞书表格、Google 表格和 Excel，也能连同一句提问复制给 AI。
 
 ![评论导出成表格，带昵称、内容、点赞、属地和时间，回复排在评论下面](screenshots/zh-2.png)
 
@@ -44,37 +44,38 @@
 
 按[现行目录价](https://dataxapi.com/zh/pricing/?ref=gh-comment-exporter-extension)算的大约数。每次的准数，点“开始”前写在按钮旁边。
 
-| 平台 | 100 条评论或评价 | 账号的 100 条作品 | 一条视频转文字 | 一篇存成 Markdown |
-| --- | --- | --- | --- | --- |
-| 抖音 | 评论 $0.01，评价 $0.125 | $0.01 | $0.002，每分钟加 $0.0038 | $0.002 |
-| 小红书 | 评论 $0.2，评价 $0.18 | $0.1 | $0.02，每分钟加 $0.0038 | $0.02 |
-| B 站 | $0.01 | $0.008 至 $0.018 | $0.004，每分钟加 $0.0038 | $0.002 |
-| 公众号 | $0.1 | $0.22 | — | $0.02 |
-| 视频号 | $0.12 | $0.16 | $0.02，每分钟加 $0.0038 | $0.02 |
-| 快手 | $0.006 | $0.102 | $0.002，每分钟加 $0.0038 | $0.002 |
-| 微博 | $0.01 | $0.01 | $0.002，每分钟加 $0.0038 | $0.002 |
-| 今日头条 | $0.01 | $0.15 | — | $0.03 |
-| YouTube | $0.01 | $0.008 至 $0.02 | $0.002 | $0.001 至 $0.002 |
-| TikTok | 评论 $0.004，评价 $0.02 | $0.02 | $0.002 | $0.002 |
-| Instagram | $0.014 | $0.018 | $0.002 | $0.002 |
-| X（推特） | $0.006 | $0.01 | $0.002 | $0.0003 至 $0.002 |
-| Threads | — | — | — | $0.002 |
-| Facebook | $0.022 | $0.05 至 $0.068 | $0.002 | $0.002 |
-| LinkedIn | $0.065 | $0.016 至 $0.02 | $0.002 | $0.002 |
-| Reddit | $0.026 | $0.008 | $0.002 | $0.002 |
-| Telegram | — | $0.01 | — | $0.002 |
-| 豆瓣 | 评论 $0.03，评价 $0.015 | — | — | — |
-| 亚马逊（美国站） | $0.03 | — | — | — |
-| 速卖通 | $0.015 | — | — | — |
-| 京东 | $0.2 | — | — | — |
-| 1688 | $0.075 | — | — | — |
-| App Store | $0.012 | — | — | — |
-| Google Play | $0.009 | — | — | — |
-| Trustpilot | $0.01 | — | — | — |
-| Airbnb | $0.015 | — | — | — |
-| Tripadvisor | $0.0045 | — | — | — |
+| 平台 | 100 条评论或评价 | 账号的 100 条作品 | 100 条搜索结果 | 一条视频转文字 | 一篇存成 Markdown |
+| --- | --- | --- | --- | --- | --- |
+| 抖音 | 评论 $0.01，评价 $0.125 | $0.01 | $0.26 | $0.002，每分钟加 $0.0038 | $0.002 |
+| 小红书 | 评论 $0.2，评价 $0.18 | $0.1 | $0.1 | $0.02，每分钟加 $0.0038 | $0.02 |
+| B 站 | $0.01 | $0.008 至 $0.018 | $0.01 | $0.004，每分钟加 $0.0038 | $0.002 |
+| 公众号 | $0.1 | $0.22 | — | — | $0.02 |
+| 视频号 | $0.12 | $0.16 | — | $0.02，每分钟加 $0.0038 | $0.02 |
+| 快手 | $0.006 | $0.102 | $0.2 | $0.002，每分钟加 $0.0038 | $0.002 |
+| 微博 | $0.01 | $0.01 | $0.02 | $0.002，每分钟加 $0.0038 | $0.002 |
+| 知乎 | — | — | $0.012 | — | — |
+| 今日头条 | $0.01 | $0.15 | — | — | $0.03 |
+| YouTube | $0.01 | $0.008 至 $0.02 | $0.005 | $0.002 | $0.001 至 $0.002 |
+| TikTok | 评论 $0.004，评价 $0.02 | $0.02 | $0.008 | $0.002 | $0.002 |
+| Instagram | $0.014 | $0.018 | $0.0125 | $0.002 | $0.002 |
+| X（推特） | $0.006 | $0.01 | $0.01 | $0.002 | $0.0003 至 $0.002 |
+| Threads | — | — | $0.002 | — | $0.002 |
+| Facebook | $0.022 | $0.05 至 $0.068 | — | $0.002 | $0.002 |
+| LinkedIn | $0.065 | $0.016 至 $0.02 | $0.02 | $0.002 | $0.002 |
+| Reddit | $0.026 | $0.008 | $0.008 至 $0.012 | $0.002 | $0.002 |
+| Telegram | — | $0.01 | — | — | $0.002 |
+| 豆瓣 | 评论 $0.03，评价 $0.015 | — | — | — | — |
+| 亚马逊（美国站） | $0.03 | — | — | — | — |
+| 速卖通 | $0.015 | — | — | — | — |
+| 京东 | $0.2 | — | — | — | — |
+| 1688 | $0.075 | — | — | — | — |
+| App Store | $0.012 | — | — | — | — |
+| Google Play | $0.009 | — | — | — | — |
+| Trustpilot | $0.01 | — | — | — | — |
+| Airbnb | $0.015 | — | — | — | — |
+| Tripadvisor | $0.0045 | — | — | — | — |
 
-“—”是这个平台没有这一项。公众号、视频号、快手打开一条作品，就能导出它所属账号的作品。其他公开网页也能存成 Markdown。
+“—”是这个平台没有这一项。公众号、视频号、快手打开一条作品，就能导出它所属账号的作品。搜索结果能取多少条看平台，点“开始”前会写明。其他公开网页也能存成 Markdown。
 
 ## 怎么收费，怎么停
 
@@ -86,7 +87,7 @@
 ## 它读什么，存什么
 
 - 只在你点图标或“读取当前页”时，读当前页面的网址。不读页面内容，不记录你看过哪些网页。
-- 点“开始”后，把链接或其中的编号发给 DataXAPI，取回公开内容。用不到你在抖音、小红书上的账号。
+- 点“开始”后，把链接、其中的编号或搜索词发给 DataXAPI，取回公开内容。用不到你在抖音、小红书上的账号。
 - DataXAPI 的 Key 和最近 10 次导出存在你的电脑上，导出 7 天后自动删除，也可以随时清空。
 - 要的权限只有：当前标签页的网址（点图标时）、本机存储、侧边栏，以及访问 `api.dataxapi.com`。
 
@@ -109,15 +110,15 @@ git clone https://github.com/data-x-api/comment-exporter-extension && cd comment
 npm ci && npm run build
 ```
 
-Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps/extension/dist/firefox`，和 v1.0.0 发布的包逐个文件相同。
+Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps/extension/dist/firefox`，和 v1.1.0 发布的包逐个文件相同。
 
 代码都在 `apps/extension/src`：`platforms.ts` 是平台表，加一个平台就加一行；`run.ts` 是取数和计费；`panel.ts` 是侧边栏。插件里没有第三方库。
 
 ## English
 
-**Export TikTok, YouTube, Instagram, X and Reddit comments to Excel or CSV from a side panel, and turn videos into text.** Open a post, click the icon. It also exports an account's posts and saves pages as Markdown, on 27 platforms including Douyin, Xiaohongshu (RedNote), Bilibili and WeChat. You don't sign in to those platforms and need no cookies. Data comes from [DataXAPI](https://dataxapi.com/?ref=gh-comment-exporter-extension), paid per use: 100 YouTube comments cost about $0.01, and failed calls are not charged.
+**Export TikTok, YouTube, Instagram, X and Reddit comments, posts and search results to Excel or CSV from a side panel, and turn videos into text.** Open a post, click the icon. On a profile it exports the account's posts, on a search page the results for your keyword. It also saves pages as Markdown, on 28 platforms including Douyin, Xiaohongshu (RedNote), Bilibili and WeChat. You don't sign in to those platforms and need no cookies. Data comes from [DataXAPI](https://dataxapi.com/?ref=gh-comment-exporter-extension), paid per use: 100 YouTube comments cost about $0.01, and failed calls are not charged.
 
-[Download](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.0.0/dataxapi-chromium-1.0.0.zip) · [Free trial, up to 333 calls, no card](https://dataxapi.com/signin/?button=gh-comment-exporter-extension) · [About the extension](https://dataxapi.com/tools/browser-extension/?ref=gh-comment-exporter-extension)
+[Download](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.0/dataxapi-chromium-1.1.0.zip) · [Free trial, up to 333 calls, no card](https://dataxapi.com/signin/?button=gh-comment-exporter-extension) · [About the extension](https://dataxapi.com/tools/browser-extension/?ref=gh-comment-exporter-extension)
 
 ![The side panel lists what can be done with a video, each with about how much and the most it costs](screenshots/en-1.png)
 
@@ -125,13 +126,13 @@ The video and balance shown are samples; the prices are real.
 
 ### Install it in three steps
 
-1. Download [dataxapi-chromium-1.0.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.0.0/dataxapi-chromium-1.0.0.zip) (124 KB) and unzip it. Keep the folder somewhere you won't delete it, such as Documents.
+1. Download [dataxapi-chromium-1.1.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.0/dataxapi-chromium-1.1.0.zip) (129 KB) and unzip it. Keep the folder somewhere you won't delete it, such as Documents.
 2. Open `chrome://extensions` (in Edge, `edge://extensions`), turn on Developer mode, click “Load unpacked” and choose the unzipped folder.
 3. Click the puzzle icon in the toolbar and pin DataXAPI. Open a video, click the DataXAPI icon, sign in in the side panel and click Start.
 
 The first time, click “Sign in to DataXAPI”, sign in by email or Google on the page that opens, and click Approve. The panel signs in by itself.
 
-- Firefox 140 or later can load it for a session: download [dataxapi-firefox-1.0.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.0.0/dataxapi-firefox-1.0.0.zip), leave it zipped, open `about:debugging`, click “This Firefox”, then “Load Temporary Add-on…”, and choose the zip. Load it again after you close Firefox.
+- Firefox 140 or later can load it for a session: download [dataxapi-firefox-1.1.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.0/dataxapi-firefox-1.1.0.zip), leave it zipped, open `about:debugging`, click “This Firefox”, then “Load Temporary Add-on…”, and choose the zip. Load it again after you close Firefox.
 - To update: unzip the new package into the same folder and click the reload button on DataXAPI's card. Your sign-in and exports stay.
 
 ### What you get
@@ -145,57 +146,58 @@ Name,Text,Likes,Replies
 (removed),I love how people are still coming here regularly,50000,418
 ```
 
-Replies can come too, each under the comment it answers. Download Excel, CSV or Markdown, or copy the result with a question for your AI.
+Replies can come too, each under the comment it answers. Download Excel, CSV or Markdown, copy the table straight into Google Sheets, Excel or Lark, or copy the result with a question for your AI.
 
 ### What each platform gives, and what it costs
 
 At the [current prices](https://dataxapi.com/pricing/?ref=gh-comment-exporter-extension), for about 100 items. The exact figures for a run stand beside its Start button.
 
-| Platform | 100 comments or reviews | 100 posts of an account | One video to text | One page to Markdown |
-| --- | --- | --- | --- | --- |
-| Douyin | comments $0.01, reviews $0.125 | $0.01 | $0.002 + $0.0038 a minute | $0.002 |
-| RedNote (Xiaohongshu) | comments $0.2, reviews $0.18 | $0.1 | $0.02 + $0.0038 a minute | $0.02 |
-| Bilibili | $0.01 | $0.008 to $0.018 | $0.004 + $0.0038 a minute | $0.002 |
-| WeChat Official Accounts | $0.1 | $0.22 | — | $0.02 |
-| WeChat Channels | $0.12 | $0.16 | $0.02 + $0.0038 a minute | $0.02 |
-| Kuaishou | $0.006 | $0.102 | $0.002 + $0.0038 a minute | $0.002 |
-| Weibo | $0.01 | $0.01 | $0.002 + $0.0038 a minute | $0.002 |
-| Toutiao | $0.01 | $0.15 | — | $0.03 |
-| YouTube | $0.01 | $0.008 to $0.02 | $0.002 | $0.001 to $0.002 |
-| TikTok | comments $0.004, reviews $0.02 | $0.02 | $0.002 | $0.002 |
-| Instagram | $0.014 | $0.018 | $0.002 | $0.002 |
-| X (Twitter) | $0.006 | $0.01 | $0.002 | $0.0003 to $0.002 |
-| Threads | — | — | — | $0.002 |
-| Facebook | $0.022 | $0.05 to $0.068 | $0.002 | $0.002 |
-| LinkedIn | $0.065 | $0.016 to $0.02 | $0.002 | $0.002 |
-| Reddit | $0.026 | $0.008 | $0.002 | $0.002 |
-| Telegram | — | $0.01 | — | $0.002 |
-| Douban | comments $0.03, reviews $0.015 | — | — | — |
-| Amazon (US) | $0.03 | — | — | — |
-| AliExpress | $0.015 | — | — | — |
-| JD.com | $0.2 | — | — | — |
-| 1688 | $0.075 | — | — | — |
-| App Store | $0.012 | — | — | — |
-| Google Play | $0.009 | — | — | — |
-| Trustpilot | $0.01 | — | — | — |
-| Airbnb | $0.015 | — | — | — |
-| Tripadvisor | $0.0045 | — | — | — |
+| Platform | 100 comments or reviews | 100 posts of an account | 100 search results | One video to text | One page to Markdown |
+| --- | --- | --- | --- | --- | --- |
+| Douyin | comments $0.01, reviews $0.125 | $0.01 | $0.26 | $0.002 + $0.0038 a minute | $0.002 |
+| RedNote (Xiaohongshu) | comments $0.2, reviews $0.18 | $0.1 | $0.1 | $0.02 + $0.0038 a minute | $0.02 |
+| Bilibili | $0.01 | $0.008 to $0.018 | $0.01 | $0.004 + $0.0038 a minute | $0.002 |
+| WeChat Official Accounts | $0.1 | $0.22 | — | — | $0.02 |
+| WeChat Channels | $0.12 | $0.16 | — | $0.02 + $0.0038 a minute | $0.02 |
+| Kuaishou | $0.006 | $0.102 | $0.2 | $0.002 + $0.0038 a minute | $0.002 |
+| Weibo | $0.01 | $0.01 | $0.02 | $0.002 + $0.0038 a minute | $0.002 |
+| Zhihu | — | — | $0.012 | — | — |
+| Toutiao | $0.01 | $0.15 | — | — | $0.03 |
+| YouTube | $0.01 | $0.008 to $0.02 | $0.005 | $0.002 | $0.001 to $0.002 |
+| TikTok | comments $0.004, reviews $0.02 | $0.02 | $0.008 | $0.002 | $0.002 |
+| Instagram | $0.014 | $0.018 | $0.0125 | $0.002 | $0.002 |
+| X (Twitter) | $0.006 | $0.01 | $0.01 | $0.002 | $0.0003 to $0.002 |
+| Threads | — | — | $0.002 | — | $0.002 |
+| Facebook | $0.022 | $0.05 to $0.068 | — | $0.002 | $0.002 |
+| LinkedIn | $0.065 | $0.016 to $0.02 | $0.02 | $0.002 | $0.002 |
+| Reddit | $0.026 | $0.008 | $0.008 to $0.012 | $0.002 | $0.002 |
+| Telegram | — | $0.01 | — | — | $0.002 |
+| Douban | comments $0.03, reviews $0.015 | — | — | — | — |
+| Amazon (US) | $0.03 | — | — | — | — |
+| AliExpress | $0.015 | — | — | — | — |
+| JD.com | $0.2 | — | — | — | — |
+| 1688 | $0.075 | — | — | — | — |
+| App Store | $0.012 | — | — | — | — |
+| Google Play | $0.009 | — | — | — | — |
+| Trustpilot | $0.01 | — | — | — | — |
+| Airbnb | $0.015 | — | — | — | — |
+| Tripadvisor | $0.0045 | — | — | — | — |
 
-“—” means the platform has no such export. On WeChat, WeChat Channels and Kuaishou, open any one post to export its account's posts. Any other public page can be saved as Markdown.
+“—” means the platform has no such export. On WeChat, WeChat Channels and Kuaishou, open any one post to export its account's posts. How many results a search gives depends on the platform; the panel says so before you start. Any other public page can be saved as Markdown.
 
 ### Charges, stopping, privacy
 
 - Each page is charged to your DataXAPI balance; no subscription. The smallest top-up is $10 and the balance doesn't expire.
 - Start shows about how much, and the most. A run stops at the most and never goes over it.
 - Stop at any time. What you have is kept. After a lost connection or a closed panel, open the export under Recent and click Continue; what was charged is not charged again.
-- It reads the address of the current page only when you click its icon or “Use this page”, never the page itself. When you click Start, it sends the link, or the ID in it, to DataXAPI.
+- It reads the address of the current page only when you click its icon or “Use this page”, never the page itself. When you click Start, it sends the link, the ID in it or the words you searched for to DataXAPI.
 - Your key and last 10 exports stay on your computer; exports are deleted after 7 days. [Privacy policy](https://dataxapi.com/privacy/?ref=gh-comment-exporter-extension).
 
 Export only public content you have the right to use. This is an independent product, not affiliated with the platforms named here.
 
 ### Build it
 
-Node 24 and npm 11: `npm ci && npm run build`. The packages are in `apps/extension/dist`, identical file by file to those of v1.0.0.
+Node 24 and npm 11: `npm ci && npm run build`. The packages are in `apps/extension/dist`, identical file by file to those of v1.1.0.
 
 ## License
 

@@ -89,6 +89,19 @@ const isPrivate = (url: URL): boolean =>
 // A query that may be somebody's way in or say who they are, by its name: never part of a link that is sent.
 const SECRET = /token|key|sig|auth|pass|ticket|sess|sid|secret|jwt|otp|cred|csrf|nonce|code|state|mail|phone|user|openid|uid|account|^utm_|clid$/i;
 
+// The words searched for, as a person reads them. Xiaohongshu writes them into its address encoded twice.
+function searched(given: string): string {
+  let words = given;
+  if (/%[0-9A-F]{2}/i.test(words)) {
+    try {
+      words = decodeURIComponent(words);
+    } catch {
+      // A percent sign of the person's own.
+    }
+  }
+  return words.replace(/\s+/g, " ").trim();
+}
+
 export function recognise(text: string, platforms: readonly Platform[] = PLATFORMS): Recognised {
   if (text.trim() === "") return { kind: "none", why: "empty" };
   const url = linkIn(text);
@@ -108,11 +121,13 @@ export function recognise(text: string, platforms: readonly Platform[] = PLATFOR
         if (!parts) continue;
         const link = linkOf(address, url, parts);
         // Names that are not an endpoint's parameters were only for writing the link again.
-        const params = Object.fromEntries(Object.entries(parts).filter(([name]) => ["id", "username", "domain", "region", "lang"].includes(name)));
+        const params = Object.fromEntries(Object.entries(parts).filter(([name]) => ["id", "username", "domain", "region", "lang", "query"].includes(name)));
+        if (params.query) params.query = searched(params.query);
         const shown = url.pathname + url.search;
-        const listed = page.posts?.lists.findIndex((each) => each.tab?.test(shown)) ?? -1;
+        const lists = page.posts ?? page.search;
+        const listed = lists?.lists.findIndex((each) => each.tab?.test(shown)) ?? -1;
         const without = page.without?.(url) ?? [];
-        return { kind: "target", target: { platform, page, params: { ...params, url: link }, link, tab: listed >= 0 ? listed : page.posts?.tabs?.test(shown) ? null : 0, ...(without.length > 0 ? { without } : {}) } };
+        return { kind: "target", target: { platform, page, params: { ...params, url: link }, link, tab: listed >= 0 ? listed : lists?.tabs?.test(shown) ? null : 0, ...(without.length > 0 ? { without } : {}) } };
       }
     }
     for (const hint of platform.hints ?? []) if (read(hint.at, url)) return { kind: "hint", platform, say: hint.say };

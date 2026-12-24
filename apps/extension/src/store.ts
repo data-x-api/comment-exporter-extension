@@ -6,8 +6,10 @@ import { browser } from "./browser.js";
 import type { Item } from "./api.js";
 import type { Job } from "./run.js";
 
-export const hasAgreed = async (): Promise<boolean> => (await browser.storage.local.get("agreed")).agreed === true;
-export const keepAgreed = (): Promise<void> => browser.storage.local.set({ agreed: true });
+// Which wording was agreed to: one that names more (2: the words of a search) is asked anew.
+const WORDING = 2;
+export const hasAgreed = async (): Promise<boolean> => (await browser.storage.local.get("agreed")).agreed === WORDING;
+export const keepAgreed = (): Promise<void> => browser.storage.local.set({ agreed: WORDING });
 export const forgetAgreed = (): Promise<void> => browser.storage.local.remove("agreed");
 export const keptKey = async (): Promise<string | undefined> => (await browser.storage.local.get("key")).key;
 export const keepKey = (key: string): Promise<void> => browser.storage.local.set({ key });

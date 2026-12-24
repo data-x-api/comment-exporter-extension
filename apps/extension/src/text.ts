@@ -12,14 +12,14 @@ const zh = {
   busyText: "关掉那个窗口的侧边栏，这里会自动可用。",
 
   // What a page is.
-  kinds: { video: "视频", note: "笔记", post: "帖子", article: "文章", answer: "回答", question: "问题", account: "主页", channel: "主页", column: "专栏", community: "社区", product: "商品", app: "应用", business: "商家", topic: "帖子", book: "图书和音乐", webpage: "网页" } satisfies { [kind in PageKind]: string },
+  kinds: { video: "视频", note: "笔记", post: "帖子", article: "文章", answer: "回答", question: "问题", account: "主页", channel: "主页", column: "专栏", community: "社区", product: "商品", app: "应用", business: "商家", topic: "帖子", book: "图书和音乐", search: "搜索", webpage: "网页" } satisfies { [kind in PageKind]: string },
   is: (platform: string, kind: string) => `${platform} · ${kind}`,
 
   // Asked once, before anything is used.
   consentTitle: "先说清楚会用到什么",
   consent: [
-    ["网址", "你点插件图标时，读取当前页面的网址，认出它是视频、主页还是文章。平时不看你开了哪些网页。"],
-    ["取数", "你点“开始”后，把界面上显示的那个链接或其中的编号发给 DataXAPI，取回你要的内容。不读页面内容。"],
+    ["网址", "你点插件图标时，读取当前页面的网址，认出它是视频、主页、文章还是搜索结果。平时不看你开了哪些网页。"],
+    ["取数", "你点“开始”后，把界面上显示的那个链接、其中的编号或搜索词发给 DataXAPI，取回你要的内容。不读页面内容。"],
     ["登录", "DataXAPI 的 Key 存在这台电脑的浏览器里，不加密，只用来取数和扣费。公用电脑上用完请退出登录。"],
     ["结果", "最近 10 次导出存在这台电脑上，7 天后自动删除，也可以随时清空。"],
   ] as [string, string][],
@@ -28,23 +28,23 @@ const zh = {
 
   // The top: a link, and the page now open.
   linkLabel: "链接",
-  linkHint: "粘贴作品、主页或文章的链接",
+  linkHint: "粘贴作品、主页或搜索页的链接",
   usePage: "读取当前页",
   noPage: "先打开要处理的页面，再点一下浏览器工具栏上的 DataXAPI 图标；或者把链接粘贴到上面。",
   notLink: "没有认出链接。请粘贴以 http 开头的完整网址，或者整段分享文字。",
   privatePage: "这是只有你的电脑或内网能打开的地址，这里取不到。",
   cutLink: "这个链接不完整，后面被省略了。请从地址栏复制完整的网址。",
-  unknownPage: "认出了平台，但没认出这是哪一种页面。请打开具体的作品、主页或文章，再点一下插件图标。",
+  unknownPage: "认出了平台，但没认出这是哪一种页面。请打开具体的作品、主页、文章或搜索结果，再点一下插件图标。",
   shortNote: "短链接只能取它指向的那一条内容。要取整个账号，请打开主页，用地址栏里的完整网址。",
   keepQuery: "带上网址里问号后面的部分（默认不发送。有些网页少了它会打开别的内容）",
   emptyTitle: "打开页面，再点一下插件图标",
   emptyText: "也可以把链接粘贴到上面。插件只看网址，不读页面内容，也不需要你登录目标平台。",
-  can: ["导出评论", "导出账号作品", "视频转文字", "文章存成 Markdown"],
+  can: ["导出评论", "导出账号作品", "导出搜索结果", "视频转文字", "文章存成 Markdown"],
   shortAsk: "这是短链接，看不出是哪一种。它是：",
-  notThisPlatform: "这个页面可以存成 Markdown。评论、作品和转文字要在具体的作品页或主页上用。",
+  notThisPlatform: "这个页面可以存成 Markdown。评论、作品和转文字要在具体的作品页、主页或搜索结果页上用。",
 
   // The jobs.
-  job: { comments: "导出评论", reviews: "导出评价", posts: "导出作品", transcript: "视频转文字", text: "存成 Markdown", transcripts: "批量转文字" },
+  job: { comments: "导出评论", reviews: "导出评价", posts: "导出作品", search: "导出搜索结果", transcript: "视频转文字", text: "存成 Markdown", transcripts: "批量转文字" },
   jobOfPosts: { question: "导出回答", community: "导出帖子", column: "导出文章" } as { [kind in PageKind]?: string },
   jobOfAuthor: "导出这个账号的作品",
   about: {
@@ -52,6 +52,8 @@ const zh = {
     reviews: "评分、内容和时间",
     posts: "标题、链接、发布时间和互动数",
     postsText: "标题、链接、发布时间和互动数，导出后可勾选视频转文字",
+    search: "标题、链接、作者和互动数",
+    searchText: "标题、链接、作者和互动数，导出后可勾选视频转文字",
     transcript: "全文和带时间的分段",
     text: "标题、作者、正文和图片链接",
     textWeb: "网页的标题和正文",
@@ -59,6 +61,9 @@ const zh = {
   howMany: "条数",
   items: (count: number) => `${n(count)} 条`,
   which: "取哪些",
+  order: "排序",
+  searched: (words: string) => `“${words}”`,
+  searchedOut: (got: string, want: string) => `你要 ${want} 条，这个搜索词只有这 ${got} 条，已经取完`,
   withReplies: "连回复一起导出",
   nested: "已包含回复",
   firstReplies: "每条评论只有最前面的几条回复",
@@ -87,7 +92,7 @@ const zh = {
   half: "只取到一部分",
   missed: "这次没取到",
   none: "没有取到内容",
-  noneText: "这个页面没有可以导出的内容，可能是没有人评论、没有作品，或者设成了私密。",
+  noneText: "这个页面没有可以导出的内容，可能是没有人评论、没有作品、没搜到，或者设成了私密。",
   total: (count: number) => `共 ${n(count)} 条`,
   totalReplies: (comments: number, replies: number) => `${n(comments)} 条评论，${n(replies)} 条回复`,
   totalClips: (done: number, all: number) => `${n(done)} 条转好${all > done ? `，${n(all - done)} 条没转成` : ""}`,
@@ -108,6 +113,9 @@ const zh = {
   excel: "下载 Excel",
   csv: "下载 CSV",
   markdown: "下载 Markdown",
+  copyTable: "复制表格",
+  tableCopied: (count: number) => `已复制 ${n(count)} 行`,
+  tableNote: "“复制表格”能直接贴进飞书、Excel 和 Google 表格。",
   copy: "复制给 AI",
   copied: "已复制",
   copiedPart: (count: number) => `已复制前 ${n(count)} 条`,
@@ -122,6 +130,7 @@ const zh = {
     comments: "上面是一批评论。帮我分析：大家最关心什么、夸什么、抱怨什么，哪些评论值得回复？给我 3 条可以照着做的建议。",
     reviews: "上面是一批评价。帮我分析：买家最满意什么、最不满什么、反复提到哪些问题？给我 3 条可以照着做的建议。",
     posts: "上面是一个账号的作品列表。帮我分析：哪些选题、标题写法和发布时间的互动更高？给我 3 条可以照着做的建议。",
+    search: "上面是一个搜索词的搜索结果。帮我分析：大家在讲什么，哪些选题和标题写法的互动更高，还有什么没人讲清楚？给我 3 条可以照着做的建议。",
     transcript: "上面是一条视频的文字稿。帮我总结要点，拆出开头、结构和结尾的写法。",
     transcripts: "上面是同一批视频的文字稿。帮我总结它们共同的选题、开头和结构，给我 3 条可以照着做的建议。",
     text: "上面是一篇文章。帮我总结要点，列出关键数据和结论。",
@@ -211,13 +220,13 @@ const en: typeof zh = {
   busyTitle: "In use in another window",
   busyText: "Close the panel in that window and this one will be ready.",
 
-  kinds: { video: "video", note: "note", post: "post", article: "article", answer: "answer", question: "question", account: "profile", channel: "channel", column: "column", community: "community", product: "product", app: "app", business: "business", topic: "topic", book: "book or album", webpage: "web page" },
+  kinds: { video: "video", note: "note", post: "post", article: "article", answer: "answer", question: "question", account: "profile", channel: "channel", column: "column", community: "community", product: "product", app: "app", business: "business", topic: "topic", book: "book or album", search: "search", webpage: "web page" },
   is: (platform, kind) => `${platform} · ${kind}`,
 
   consentTitle: "What this extension uses",
   consent: [
-    ["Address", "When you click the icon, it reads the address of the current page to tell a video from a profile or an article. It doesn't watch your other browsing."],
-    ["Fetching", "When you click Start, it sends the link you see here, or the ID in it, to DataXAPI to fetch what you asked for. It doesn't read the page."],
+    ["Address", "When you click the icon, it reads the address of the current page to tell a video, a profile, an article and a page of search results apart. It doesn't watch your other browsing."],
+    ["Fetching", "When you click Start, it sends the link you see here, or the ID or search words in it, to DataXAPI to fetch what you asked for. It doesn't read the page."],
     ["Sign-in", "Your DataXAPI key is stored in this browser, unencrypted, and used only to fetch and pay. On a shared computer, sign out when you finish."],
     ["Results", "Your last 10 exports are stored on this computer and deleted after 7 days. You can clear them at any time."],
   ],
@@ -225,22 +234,22 @@ const en: typeof zh = {
   consentMore: "Signing out withdraws this. See the ",
 
   linkLabel: "Link",
-  linkHint: "Paste a link to a post, profile or article",
+  linkHint: "Paste a link to a post, profile or search",
   usePage: "Use this page",
   noPage: "Open the page you want, then click the DataXAPI icon in the browser toolbar. Or paste its link above.",
   notLink: "That doesn't look like a link. Paste the full address, starting with http, or the whole share text.",
   privatePage: "Only your computer or network can open this address, so it can't be fetched.",
   cutLink: "This link is cut short. Copy the full address from the address bar.",
-  unknownPage: "We know this site, but not this kind of page. Open a specific post, profile or article, then click the extension icon again.",
+  unknownPage: "We know this site, but not this kind of page. Open a specific post, profile, article or search, then click the extension icon again.",
   shortNote: "A short link gives only the one item it points to. For a whole account, open its page and use the full address.",
   keepQuery: "Send the part after the question mark too (off by default; some pages show something else without it)",
   emptyTitle: "Open a page, then click the extension",
   emptyText: "Or paste a link above. The extension only sees the address. It doesn't read the page, and you don't need to sign in to the platform.",
-  can: ["Export comments", "Export an account's posts", "Turn video into text", "Save articles as Markdown"],
+  can: ["Export comments", "Export an account's posts", "Export search results", "Turn video into text", "Save articles as Markdown"],
   shortAsk: "A short link doesn't say what it points to. It is a:",
-  notThisPlatform: "This page can be saved as Markdown. Comments, posts and transcripts work on a specific post or profile.",
+  notThisPlatform: "This page can be saved as Markdown. Comments, posts and transcripts work on a specific post, profile or search.",
 
-  job: { comments: "Export comments", reviews: "Export reviews", posts: "Export posts", transcript: "Video to text", text: "Save as Markdown", transcripts: "Videos to text" },
+  job: { comments: "Export comments", reviews: "Export reviews", posts: "Export posts", search: "Export search results", transcript: "Video to text", text: "Save as Markdown", transcripts: "Videos to text" },
   jobOfPosts: { question: "Export answers", community: "Export posts", column: "Export articles" },
   jobOfAuthor: "Export this account's posts",
   about: {
@@ -248,6 +257,8 @@ const en: typeof zh = {
     reviews: "Rating, text and time",
     posts: "Title, link, publish time and engagement",
     postsText: "Title, link, publish time and engagement. Then pick videos to turn into text",
+    search: "Title, link, author and engagement",
+    searchText: "Title, link, author and engagement. Then pick videos to turn into text",
     transcript: "The full text, and the same split by time",
     text: "Title, author, text and picture links",
     textWeb: "The page's title and text",
@@ -255,6 +266,9 @@ const en: typeof zh = {
   howMany: "How many",
   items: (count) => n(count),
   which: "Which",
+  order: "Order",
+  searched: (words) => `“${words}”`,
+  searchedOut: (got, want) => `You asked for ${want}; this search has these ${got} and no more`,
   withReplies: "Include replies",
   nested: "Replies included",
   firstReplies: "Only the first few replies to each comment",
@@ -281,7 +295,7 @@ const en: typeof zh = {
   half: "Only part of it is here",
   missed: "Nothing came back",
   none: "Nothing to export",
-  noneText: "There is nothing here to export. The page may have no comments or posts, or it may be private.",
+  noneText: "There is nothing here to export. The page may have no comments, posts or results, or it may be private.",
   total: (count) => `${n(count)} in total`,
   totalReplies: (comments, replies) => `${n(comments)} comments, ${n(replies)} replies`,
   totalClips: (done, all) => `${n(done)} turned into text${all > done ? `, ${n(all - done)} not` : ""}`,
@@ -302,6 +316,9 @@ const en: typeof zh = {
   excel: "Download Excel",
   csv: "Download CSV",
   markdown: "Download Markdown",
+  copyTable: "Copy table",
+  tableCopied: (count) => `Copied ${n(count)} rows`,
+  tableNote: "Copy table pastes into Excel, Google Sheets or Lark.",
   copy: "Copy for AI",
   copied: "Copied",
   copiedPart: (count) => `Copied the first ${n(count)}`,
@@ -316,6 +333,7 @@ const en: typeof zh = {
     comments: "Above is a set of comments. What do people care about most, what do they praise and complain about, and which comments deserve a reply? Give me three suggestions I can act on.",
     reviews: "Above is a set of reviews. What are buyers happiest and unhappiest with, and which problems keep coming up? Give me three suggestions I can act on.",
     posts: "Above is a list of one account's posts. Which topics, title styles and posting times get the most engagement? Give me three suggestions I can act on.",
+    search: "Above are the results of one search. What are people talking about, which topics and title styles get the most engagement, and what has nobody explained well? Give me three suggestions I can act on.",
     transcript: "Above is the transcript of a video. Summarise its main points, then break down how it opens, how it is structured and how it ends.",
     transcripts: "Above are the transcripts of a set of videos. What do their topics, openings and structure have in common? Give me three suggestions I can act on.",
     text: "Above is an article. Summarise its main points and list the key figures and conclusions.",
@@ -411,6 +429,9 @@ export function sayError(lang: Lang, error: ApiErrorBody | { code: string }): st
 const pendingOf = (job: Job): string | null => (heldOf(job) > 0 ? money(heldOf(job)) : null);
 export const sayBill = (lang: Lang, job: Job): string => TEXT[lang].bill(money(spentOf(job)), pendingOf(job), job.state === "done");
 export const sayPending = (lang: Lang, job: Job): string | null => (pendingOf(job) ? TEXT[lang].pending(pendingOf(job)!, job.state === "done") : null);
+
+// A search with no more to give than this.
+export const saySearchedOut = (lang: Lang, job: Job): string => TEXT[lang].searchedOut(n(job.rows.length), n(job.want));
 
 // What was asked for and is not there, a line for each: on the screen and in the files alike.
 export function sayShort(lang: Lang, short: Short, job: Job): string[] {

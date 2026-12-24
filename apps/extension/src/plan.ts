@@ -2,13 +2,13 @@
 // is what the job is held to (the collection's `max_spend` on the service, and what is left of it here), so the
 // number on the button is a promise, not an estimate.
 import { entry, type Price } from "./catalog.js";
-import { FILLED, type Params, type PostList } from "./platforms.js";
+import { FILLED, type Params, type PostList, type Text } from "./platforms.js";
 import type { Target } from "./recognise.js";
 
-export type JobKind = "comments" | "reviews" | "posts" | "transcript" | "text" | "transcripts";
+export type JobKind = "comments" | "reviews" | "posts" | "search" | "transcript" | "text" | "transcripts";
 
 export interface Action {
-  kind: "comments" | "reviews" | "posts" | "transcript" | "text";
+  kind: "comments" | "reviews" | "posts" | "search" | "transcript" | "text";
   // The lists to choose from (an account's videos, its Shorts); one for the rest.
   lists: readonly PostList[];
   replies?: { list: string; by: "id" | "ext.replies_token" };
@@ -23,6 +23,9 @@ export interface Action {
   tab?: number | null;
   // The account of the post shown, not the page's own.
   ofAuthor?: true;
+  // How many one search gives at most, and what is to be known of its results.
+  most?: number;
+  say?: Text;
 }
 
 // A video up to this long is turned into text in one call; a longer one is priced by its length and confirmed.
@@ -44,6 +47,10 @@ export function actionsOf(target: Target): Action[] {
   }
   if (page.reviews) add(page.reviews.list, { kind: "reviews", lists: [{ list: page.reviews.list }] });
   if (page.posts) add(page.posts.lists[0]?.list, { kind: "posts", lists: page.posts.lists, tab: target.tab ?? (target.tab === null ? null : 0), ...(page.posts.transcript ? { transcript: page.posts.transcript } : {}) });
+  if (page.search && params.query) {
+    const { lists, transcript, most, say } = page.search;
+    actions.push({ kind: "search", lists, tab: target.tab === undefined ? 0 : target.tab, most, ...(transcript ? { transcript } : {}), ...(say ? { say } : {}) });
+  }
   if (page.transcript) add(page.transcript, { kind: "transcript", lists: [{ list: page.transcript }] });
   if (page.text) add(page.text, { kind: "text", lists: [{ list: page.text }] });
   if (page.author && page.opens) actions.push({ kind: "posts", lists: page.author.lists, opens: { capability: page.opens, read: "author.id" }, ofAuthor: true, ...(page.author.transcript ? { transcript: page.author.transcript } : {}) });
@@ -51,11 +58,11 @@ export function actionsOf(target: Target): Action[] {
 }
 
 // The parameters a call of this endpoint is sent with, of what the address named: the first it takes of an ID, a
-// handle and the link; and what the endpoint needs besides.
+// handle and the link; the words searched for; and what the endpoint needs besides.
 export function paramsFor(capability: string, named: Params, extra: Params = {}): Params {
   const { takes } = entry(capability);
   const locator = ["id", "username", "domain", "url"].find((name) => named[name] !== undefined && takes.includes(name));
-  const beside = Object.fromEntries(Object.entries({ ...FILLED[capability], ...(named.region && takes.includes("region") ? { region: named.region } : {}), ...(named.lang && takes.includes("lang") && FILLED[capability]?.lang ? { lang: named.lang } : {}), ...extra }));
+  const beside = Object.fromEntries(Object.entries({ ...FILLED[capability], ...(named.query && takes.includes("query") ? { query: named.query } : {}), ...(named.region && takes.includes("region") ? { region: named.region } : {}), ...(named.lang && takes.includes("lang") && FILLED[capability]?.lang ? { lang: named.lang } : {}), ...extra }));
   return { ...(locator ? { [locator]: named[locator]! } : {}), ...beside };
 }
 
