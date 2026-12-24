@@ -1,6 +1,7 @@
 {
-  "name": "dataxapi-extension-source",
+  "name": "dataxapi-source",
   "private": true,
+  "type": "module",
   "workspaces": [
     "apps/extension",
     "definitions"

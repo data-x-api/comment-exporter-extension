@@ -1,6 +1,6 @@
 // The one address the extension talks to: api.dataxapi.com. A key goes in one header of these requests and nowhere
 // else: not in an address, a log or a message. Requests are paced as the account may send them, and "busy, ask again"
-// is waited out here. A request that may cost and got no answer is not sent again here: run.ts finds out first.
+// is waited out here. A request that may cost and got no answer is not sent again here: pay.ts finds out first.
 import { decimal, entry, micros, type Price } from "./catalog.js";
 import type { Params } from "./platforms.js";
 
@@ -8,7 +8,9 @@ import type { Params } from "./platforms.js";
 declare const __SERVICE__: string | undefined;
 export const SERVICE = typeof __SERVICE__ === "undefined" ? "https://api.dataxapi.com" : (__SERVICE__ ?? "https://api.dataxapi.com");
 // What every request says it comes from: the label the usage figures are read by (X-Source).
-export const SOURCE = "browser-extension";
+// Each extension built from this directory has its own.
+declare const __SOURCE__: string | undefined;
+export const SOURCE = typeof __SOURCE__ === "undefined" ? "browser-extension" : (__SOURCE__ ?? "browser-extension");
 
 export type Item = { [name: string]: any };
 export interface ApiErrorBody {
@@ -234,9 +236,9 @@ export class Api {
     return { items: data.items, next: data.next_offset ?? null };
   }
 
-  // --- signing in: the same link a command line signs in by ----------
+  // --- signing in: the same link a command line signs in by; the page it opens speaks of an extension by this name ----
   async startLink(): Promise<Link> {
-    return (await this.ask("POST", "/cli/link", { body: { client: SOURCE }, once: true, free: true })).data as Link;
+    return (await this.ask("POST", "/cli/link", { body: { client: "browser-extension" }, once: true, free: true })).data as Link;
   }
   // The key once the person has approved; null while they have not. Throws once the link is over.
   async linked(code: string): Promise<string | null> {
