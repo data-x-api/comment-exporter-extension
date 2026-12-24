@@ -1,0 +1,15 @@
+{
+  "name": "dataxapi-extension-source",
+  "private": true,
+  "workspaces": [
+    "apps/extension",
+    "definitions"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @dataxapi/extension"
+  },
+  "engines": {
+    "node": "24.x",
+    "npm": ">=11"
+  }
+}

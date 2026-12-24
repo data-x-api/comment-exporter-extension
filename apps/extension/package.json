@@ -1,0 +1,14 @@
+{
+  "name": "@dataxapi/extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build.ts"
+  },
+  "devDependencies": {
+    "@dataxapi/definitions": "*",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15"
+  }
+}
