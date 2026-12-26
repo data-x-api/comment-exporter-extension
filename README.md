@@ -12,16 +12,15 @@
 
 ## 三步装好
 
-1. 下载 [dataxapi-chromium-1.1.1.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-chromium-1.1.1.zip)（130 KB），解压。解压出的文件夹放在不会删的地方，比如“文稿”。
-2. 打开 `chrome://extensions`（Edge 是 `edge://extensions`），打开“开发者模式”，点“加载未打包的扩展程序”，选刚才解压出的文件夹。旧版 Chrome 上这个按钮叫“加载已解压的扩展程序”，Edge 上叫“加载解压缩的扩展”。
-3. 点工具栏上的拼图图标，把 DataXAPI 固定住。打开一条视频，点 DataXAPI 图标，在侧边栏里登录，点“开始”。
+1. 在 [Chrome 应用商店](https://chromewebstore.google.com/detail/tiktok-youtube-comment-ex/hidghoionnllpfbhhhjekfkoelbkfmjm) 点“添加至 Chrome”。Edge 也能从这里装。
+2. 点工具栏上的拼图图标，把 DataXAPI 固定住。
+3. 打开一条视频，点 DataXAPI 图标，在侧边栏里登录，点“开始”。
 
 打不开 GitHub 的话，从官网下载同一个包：[https://dataxapi.com/extension/dataxapi-chromium-1.1.1.zip](https://dataxapi.com/extension/dataxapi-chromium-1.1.1.zip)。
 
 第一次用要登录：点“登录 DataXAPI”，在打开的网页里用邮箱或谷歌登录，点“同意”，侧边栏会自动登录。
 
 - Firefox 140 以上可以临时装：下载 [dataxapi-firefox-1.1.1.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-firefox-1.1.1.zip)，不用解压。打开 `about:debugging`，点“此 Firefox”，再点“临时加载附加组件…”，选这个 zip。关掉 Firefox 后要重新加载一次。
-- 换新版：把新包解压到原来的文件夹，在扩展程序页点一下 DataXAPI 卡片上的重新加载按钮。登录和导出记录都还在。
 
 ## 导出来是这样
 
@@ -126,14 +125,13 @@ The video and balance shown are samples; the prices are real.
 
 ### Install it in three steps
 
-1. Download [dataxapi-chromium-1.1.1.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-chromium-1.1.1.zip) (130 KB) and unzip it. Keep the folder somewhere you won't delete it, such as Documents.
-2. Open `chrome://extensions` (in Edge, `edge://extensions`), turn on Developer mode, click “Load unpacked” and choose the unzipped folder.
-3. Click the puzzle icon in the toolbar and pin DataXAPI. Open a video, click the DataXAPI icon, sign in in the side panel and click Start.
+1. Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/tiktok-youtube-comment-ex/hidghoionnllpfbhhhjekfkoelbkfmjm). Edge installs it from there too.
+2. Click the puzzle icon in the toolbar and pin DataXAPI.
+3. Open a video, click the DataXAPI icon, sign in in the side panel and click Start.
 
 The first time, click “Sign in to DataXAPI”, sign in by email or Google on the page that opens, and click Approve. The panel signs in by itself.
 
 - Firefox 140 or later can load it for a session: download [dataxapi-firefox-1.1.1.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-firefox-1.1.1.zip), leave it zipped, open `about:debugging`, click “This Firefox”, then “Load Temporary Add-on…”, and choose the zip. Load it again after you close Firefox.
-- To update: unzip the new package into the same folder and click the reload button on DataXAPI's card. Your sign-in and exports stay.
 
 ### What you get
 
