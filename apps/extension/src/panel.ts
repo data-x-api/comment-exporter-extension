@@ -13,7 +13,8 @@ import { answer, askedFor, gotOf, run, searchedOut, shortOf, titleOf, type Job }
 import { clock, csvOf, fileName, forPaste, htmlOf, tableOf, tsvOf, when, xlsxOf } from "./sheet.js";
 import { button, cents, click, download, el, flash, h, lang, shell, site, type Child } from "./shell.js";
 import { keepJob } from "./store.js";
-import { saySearchedOut, sayShort, TEXT } from "./text.js";
+import { saySearchedOut, sayShort, sayWeighed, TEXT } from "./text.js";
+import { fansBy, limitsFor, usualBy, weighed, type Limits } from "./viral.js";
 import { sayBill, sayError, sayPending } from "./words.js";
 
 const t = TEXT[lang];
@@ -149,7 +150,7 @@ function actionCard(target: Target, action: Action, index: number): HTMLElement 
   const quote = list && quoteOf(prices, action, { ...choice, list });
   const paused = [list?.list, action.opens?.capability].some((id) => id && prices[id]?.paused);
   const minute = list ? (prices[list.list] ?? entry(list.list).price).minute : 0;
-  const about = action.kind === "text" && target.platform.id === "web" ? t.about.textWeb : (action.kind === "posts" || action.kind === "search") && action.transcript ? t.about[`${action.kind}Text`] : t.about[action.kind];
+  const about = action.kind === "text" && target.platform.id === "web" ? t.about.textWeb : action.fans ? t.about.searchFans : (action.kind === "posts" || action.kind === "search") && action.transcript ? t.about[`${action.kind}Text`] : t.about[action.kind];
   const cost = !quote ? t.chooseFirst : paused ? t.paused : !priced ? t.checking : action.kind === "transcript" && minute > 0 ? t.costMinute(money(quote.about), money(quote.most), money(minute)) : t.cost(money(quote.about), money(quote.most));
   const options: Child[] = [];
   if (action.lists.length > 1)
@@ -254,6 +255,8 @@ function jobView(now: Job): Child[] {
   const wallet = ["insufficient_balance", "key_budget_exceeded"].includes(failure?.code ?? "") ? h("div", { class: "links" }, h("a", { href: site(consoleUrl("billing", lang)) }, t.topUp), h("a", { href: site(consoleUrl("keys", lang)) }, t.keyLimit)) : null;
   const single = now.kind === "transcript" || now.kind === "text";
   const { account } = login() ?? {};
+  // Kept to the viral ones, there may be none.
+  const files = got > 0 && (!now.low || weighed(now).length > 0);
   return [
     head,
     ui.notice(),
@@ -268,18 +271,51 @@ function jobView(now: Job): Child[] {
       searchedOut(now) ? h("p", { class: "small mut" }, saySearchedOut(lang, now)) : null,
       wallet,
       now.state === "paused" ? button(failure && got === 0 ? t.again : t.goOn, () => go(now), { class: `btn wide${got > 0 ? " line" : ""}` }) : null,
-      got > 0 ? h("div", { class: "actions" }, ...(single ? [] : [button(t.excel, () => save(now, "xlsx"), { class: "btn first" }), button(t.csv, () => save(now, "csv"), { class: "btn line" })]), button(t.markdown, () => save(now, "md"), { class: single ? "btn first" : "btn line" }), single ? null : tableButton(now), copyButton(now, single)) : null,
-      got > 0 && !single ? h("p", { class: "small mut" }, t.tableNote) : null,
+      lowView(now),
+      files ? h("div", { class: "actions" }, ...(single ? [] : [button(t.excel, () => save(now, "xlsx"), { class: "btn first" }), button(t.csv, () => save(now, "csv"), { class: "btn line" })]), button(t.markdown, () => save(now, "md"), { class: single ? "btn first" : "btn line" }), single ? null : tableButton(now), copyButton(now, single)) : null,
+      files && !single ? h("p", { class: "small mut" }, t.tableNote) : null,
+      files && usualBy(now) ? h("p", { class: "small mut" }, ...sayWeighed(lang, now)) : null,
     ),
-    got > 0 ? (single ? prose(now) : now.transcript && now.kind !== "transcripts" ? pickView(now) : previewOf(now)) : null,
+    files ? (single ? prose(now) : now.transcript && now.kind !== "transcripts" ? pickView(now) : previewOf(now)) : null,
     button(t.another, ui.home, { class: "text plain" }),
   ];
 }
+// Of a search's results, only what went viral from a small account: three limits, each to be changed.
+function lowView(now: Job): HTMLElement | null {
+  const by = fansBy(now);
+  if (!by) return null;
+  const usual = limitsFor(by, lang);
+  const limits = now.low ?? now.limits ?? usual;
+  const keep = (low: Limits | undefined, last: Limits): void => {
+    if (low) now.low = low;
+    else delete now.low;
+    now.limits = last;
+    void keepJob(now).catch(() => undefined);
+    ui.draw();
+  };
+  const box = (name: keyof Limits, label: string, unit = ""): HTMLElement =>
+    h("label", null, label, h("input", { type: "text", inputMode: "decimal", value: String(limits[name]), on: { change: (event) => {
+      const text = (event.target as HTMLInputElement).value.replace(/[,，\s]/g, "");
+      const set = { ...limits, [name]: /^\d+(\.\d+)?$/.test(text) ? Number(text) : usual[name] };
+      keep(set, set);
+    } } }), unit);
+  return h(
+    "div",
+    { class: "opts low" },
+    h("label", null, h("input", { type: "checkbox", checked: now.low !== undefined, on: { change: () => keep(now.low ? undefined : limits, limits) } }), t.low),
+    ...(now.low ? [box("fans", t.lowFans), box("reach", t.lowReach(t.by[by])), box("times", t.lowTimes(t.by[by]), t.lowUnit), h("b", null, t.lowCount(weighed(now).length, now.rows.length))] : []),
+  );
+}
+// What was worked out of a post, in a word: how it compares with its author's followers, or with the account's others.
+const weightOf = (row: Item): string | null => {
+  const usual = row.usual?.likes ?? row.usual?.views;
+  return typeof row.fans === "number" ? t.overFans(row.fans, row.over?.likes ?? row.over?.views ?? null) : typeof usual === "number" ? t.overUsual(usual) : null;
+};
 const prose = (now: Job): HTMLElement => h("div", { class: "prose", label: t.preview }, bodyOf(now, lang, headingOf(now)).slice(0, 6_000));
 function previewOf(now: Job): HTMLElement {
   const rows = rowsOf(now, lang, say);
   const line = (row: Item): Child[] => {
-    const facts = [row.kind, row.author?.name ?? row.author?.username, typeof row.rating === "number" ? `${row.rating}/5` : null, when(row.published_at), typeof row.metrics?.likes === "number" ? `${lang === "zh" ? "赞" : "Likes"} ${row.metrics.likes.toLocaleString("en-US")}` : null];
+    const facts = [row.kind, row.author?.name ?? row.author?.username, typeof row.rating === "number" ? `${row.rating}/5` : null, when(row.published_at), typeof row.metrics?.likes === "number" ? `${lang === "zh" ? "赞" : "Likes"} ${row.metrics.likes.toLocaleString("en-US")}` : null, weightOf(row)];
     return [h("span", { class: "clip" }, now.kind === "transcripts" ? titleOf(row) || t.untitled : String(row.title || row.text || t.untitled)), h("small", null, now.kind === "transcripts" ? (row.said ?? String(row.words ?? "").slice(0, 60)) : facts.filter(Boolean).join(" · "))];
   };
   return h("section", { class: "card" }, h("ul", { class: "list" }, ...rows.slice(0, 5).map((row) => h("li", null, ...line(row)))), rows.length > 5 ? h("p", { class: "small mut" }, t.more(rows.length - 5)) : null);
@@ -287,7 +323,7 @@ function previewOf(now: Job): HTMLElement {
 
 // --- from the works to their words: which videos, and at what most -----------------------------------------------------------
 function pickView(now: Job): HTMLElement {
-  const videos = now.rows.map((row, index) => ({ row, index })).filter(({ row }) => row.type === "video" || (!row.type && now.videos === true));
+  const videos = weighed(now).map(({ row, at }) => ({ row, index: at })).filter(({ row }) => row.type === "video" || (!row.type && now.videos === true));
   if (videos.length === 0) return previewOf(now);
   picking ??= new Set();
   const chosen = picking;
@@ -304,7 +340,7 @@ function pickView(now: Job): HTMLElement {
       "ul",
       { class: "list pick" },
       ...videos.slice(0, pickShown).map(({ row, index }) => {
-        const facts = [when(row.published_at), typeof row.ext?.duration === "number" ? clock(row.ext.duration) : null, typeof row.metrics?.likes === "number" ? `${lang === "zh" ? "赞" : "Likes"} ${row.metrics.likes.toLocaleString("en-US")}` : typeof row.metrics?.views === "number" ? `${lang === "zh" ? "播放" : "Views"} ${row.metrics.views.toLocaleString("en-US")}` : null, money(most(row))];
+        const facts = [when(row.published_at), typeof row.ext?.duration === "number" ? clock(row.ext.duration) : null, typeof row.metrics?.likes === "number" ? `${lang === "zh" ? "赞" : "Likes"} ${row.metrics.likes.toLocaleString("en-US")}` : typeof row.metrics?.views === "number" ? `${lang === "zh" ? "播放" : "Views"} ${row.metrics.views.toLocaleString("en-US")}` : null, weightOf(row), money(most(row))];
         return h("li", null, h("label", null, h("input", { type: "checkbox", checked: chosen.has(index), on: { change: () => (chosen.has(index) ? chosen.delete(index) : chosen.add(index), ui.draw()) } }), h("span", null, h("span", { class: "clip" }, titleOf(row) || t.untitled), h("small", null, facts.filter(Boolean).join(" · ")))));
       }),
     ),
@@ -337,14 +373,14 @@ async function transcribeAll(from: Job, posts: { row: Item; most: number }[]): P
 
 // --- the files -------------------------------------------------------------------------------------------------------------------
 function headingOf(now: Job): string {
-  return [platformName(now), jobName(now.kind, now.page), now.title].filter(Boolean).join(" · ");
+  return [platformName(now), jobName(now.kind, now.page), now.title, now.low && t.lowName].filter(Boolean).join(" · ");
 }
 async function save(now: Job, form: "xlsx" | "csv" | "md"): Promise<void> {
   const heading = headingOf(now);
   const content = form === "md" ? markdownOf(now, lang, heading, say) : form === "csv" ? csvOf(sheetOf(now, lang, say)) : await xlsxOf(sheetOf(now, lang, say), aboutOf(now, lang, heading), lang === "zh" ? ["数据", "说明"] : ["Data", "About"], lang === "zh" ? "续" : "part");
   const type = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv: "text/csv;charset=utf-8", md: "text/markdown;charset=utf-8" }[form];
   const id = now.title || /([\w-]{6,})\/?(?:\?.*)?$/.exec(now.link)?.[1];
-  download(content, type, `${fileName([platformName(now).replace(/[（(].*$/, ""), jobName(now.kind, now.page), id])}.${form}`);
+  download(content, type, `${fileName([platformName(now).replace(/[（(].*$/, ""), jobName(now.kind, now.page), id, now.low && t.lowName])}.${form}`);
 }
 
 // As much of it as an AI takes in one message, then what to ask of it.
@@ -361,7 +397,7 @@ function copyButton(now: Job, single: boolean): HTMLButtonElement {
       said = t.copiedPart(count);
     }
     try {
-      await navigator.clipboard.writeText(`${text}\n${t.prompt[now.kind]}\n`);
+      await navigator.clipboard.writeText(`${text}\n${t.prompt[now.low ? "low" : usualBy(now) ? "usual" : now.kind]}\n`);
     } catch {
       said = t.copyFailed;
     }

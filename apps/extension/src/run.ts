@@ -5,6 +5,7 @@ import { entry } from "./catalog.js";
 import { closed, costly, drive, failed, HALTS, isFinal, LIST, opened, pay, priceOf, save, timed, together, type Paid, type Runner as Pays } from "./pay.js";
 import { listQuote, SHORT_MINUTES, type JobKind, type Prices } from "./plan.js";
 import type { Params } from "./platforms.js";
+import type { Limits } from "./viral.js";
 
 type Runner = Pays<Job>;
 export interface Clip {
@@ -58,6 +59,9 @@ export interface Job extends Paid {
   threads: { [comment: string]: Thread };
   repliesCut?: boolean;
   clips: Clip[];
+  // Of a search's results only the viral ones of small accounts are shown and written; and the limits last set for it.
+  low?: Limits;
+  limits?: Limits;
 }
 
 const at = (item: Item, path: string): unknown => path.split(".").reduce<any>((value, name) => value?.[name], item);
@@ -110,7 +114,7 @@ export function slim(item: Item): Item {
   const ext = pick(item.ext, EXT);
   return {
     ...pick(item, FIELDS),
-    ...(item.author ? { author: pick(item.author, ["name", "username"]) } : {}),
+    ...(item.author ? { author: pick(item.author, ["name", "username", "followers"]) } : {}),
     ...(Object.keys(ext).length > 0 ? { ext } : {}),
     ...(item.post ? { post: { ...pick(item.post, ["title", "text", "duration", "published_at", "url", "metrics"]), ...(item.post.author ? { author: pick(item.post.author, ["name", "username"]) } : {}) } } : {}),
   };

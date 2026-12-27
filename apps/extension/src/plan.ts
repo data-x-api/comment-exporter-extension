@@ -26,6 +26,8 @@ export interface Action {
   // How many one search gives at most, and what is to be known of its results.
   most?: number;
   say?: Text;
+  // The results say how many follow each author.
+  fans?: true;
 }
 
 // A video up to this long is turned into text in one call; a longer one is priced by its length and confirmed.
@@ -48,8 +50,8 @@ export function actionsOf(target: Target): Action[] {
   if (page.reviews) add(page.reviews.list, { kind: "reviews", lists: [{ list: page.reviews.list }] });
   if (page.posts) add(page.posts.lists[0]?.list, { kind: "posts", lists: page.posts.lists, tab: target.tab ?? (target.tab === null ? null : 0), ...(page.posts.transcript ? { transcript: page.posts.transcript } : {}) });
   if (page.search && params.query) {
-    const { lists, transcript, most, say } = page.search;
-    actions.push({ kind: "search", lists, tab: target.tab === undefined ? 0 : target.tab, most, ...(transcript ? { transcript } : {}), ...(say ? { say } : {}) });
+    const { lists, transcript, most, say, fans } = page.search;
+    actions.push({ kind: "search", lists, tab: target.tab === undefined ? 0 : target.tab, most, ...(transcript ? { transcript } : {}), ...(say ? { say } : {}), ...(fans ? { fans } : {}) });
   }
   if (page.transcript) add(page.transcript, { kind: "transcript", lists: [{ list: page.transcript }] });
   if (page.text) add(page.text, { kind: "text", lists: [{ list: page.text }] });

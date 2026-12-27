@@ -4,7 +4,7 @@
 
 支持抖音、小红书、B 站、公众号、视频号、快手、微博、TikTok、YouTube、Instagram、X、Reddit 等 28 个平台。不用登录这些平台，不用 Cookie。数据由 [DataXAPI](https://dataxapi.com/zh/?ref=gh-comment-exporter-extension) 取回，按次付费：抖音 100 条评论约 $0.01，失败不收费。
 
-[下载插件](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-chromium-1.1.1.zip) · [拿一个账户：免费试用最多 333 次，不用绑卡](https://dataxapi.com/zh/signin/?button=gh-comment-exporter-extension) · [介绍页](https://dataxapi.com/zh/tools/browser-extension/?ref=gh-comment-exporter-extension) · [English](#english)
+[下载插件](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-chromium-1.2.0.zip) · [拿一个账户：免费试用最多 333 次，不用绑卡](https://dataxapi.com/zh/signin/?button=gh-comment-exporter-extension) · [介绍页](https://dataxapi.com/zh/tools/browser-extension/?ref=gh-comment-exporter-extension) · [English](#english)
 
 ![侧边栏列出一条抖音视频能做的事：导出评论、视频转文字、存成 Markdown，每件都写着大约和最多多少钱](screenshots/zh-1.png)
 
@@ -16,11 +16,11 @@
 2. 点工具栏上的拼图图标，把 DataXAPI 固定住。
 3. 打开一条视频，点 DataXAPI 图标，在侧边栏里登录，点“开始”。
 
-打不开 GitHub 的话，从官网下载同一个包：[https://dataxapi.com/extension/dataxapi-chromium-1.1.1.zip](https://dataxapi.com/extension/dataxapi-chromium-1.1.1.zip)。
+打不开 GitHub 的话，从官网下载同一个包：[https://dataxapi.com/extension/dataxapi-chromium-1.2.0.zip](https://dataxapi.com/extension/dataxapi-chromium-1.2.0.zip)。
 
 第一次用要登录：点“登录 DataXAPI”，在打开的网页里用邮箱或谷歌登录，点“同意”，侧边栏会自动登录。
 
-- Firefox 140 以上可以临时装：下载 [dataxapi-firefox-1.1.1.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-firefox-1.1.1.zip)，不用解压。打开 `about:debugging`，点“此 Firefox”，再点“临时加载附加组件…”，选这个 zip。关掉 Firefox 后要重新加载一次。
+- Firefox 140 以上可以临时装：下载 [dataxapi-firefox-1.2.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-firefox-1.2.0.zip)，不用解压。打开 `about:debugging`，点“此 Firefox”，再点“临时加载附加组件…”，选这个 zip。关掉 Firefox 后要重新加载一次。
 
 ## 导出来是这样
 
@@ -38,6 +38,17 @@
 ![评论导出成表格，带昵称、内容、点赞、属地和时间，回复排在评论下面](screenshots/zh-2.png)
 
 图里的昵称和评论是示例。
+
+## 找低粉爆款，看博主哪条火了
+
+- 在抖音、TikTok、X 或知乎上搜一个词，导出的表里有作者粉丝数、赞（或播放）是粉丝的几倍。勾上“只留低粉爆款”，只留粉丝少、数据却高的，按倍数从高到低排。粉丝上限、赞或播放的下限、倍数都能改。
+- 打开博主主页导出作品，表里有一列“是这个账号平时的几倍”：这条的赞或播放，除以表里其余作品的中位数。
+
+都用这次导出已经取到的数算，不另外收费。
+
+![抖音搜“露营”的结果，勾了“只留低粉爆款”，写着作者粉丝数和赞是粉丝的几倍](screenshots/zh-4.png)
+
+图里是 2026-12-26 搜“露营”的真实结果，没有列出作者。
 
 ## 各平台能导出什么，多少钱
 
@@ -109,7 +120,7 @@ git clone https://github.com/data-x-api/comment-exporter-extension && cd comment
 npm ci && npm run build
 ```
 
-Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps/extension/dist/firefox`，和 v1.1.1 发布的包逐个文件相同。
+Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps/extension/dist/firefox`，和 v1.2.0 发布的包逐个文件相同。
 
 代码都在 `apps/extension/src`：`platforms.ts` 是平台表，加一个平台就加一行；`run.ts` 是取数和计费；`panel.ts` 是侧边栏。插件里没有第三方库。
 
@@ -117,7 +128,7 @@ Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps
 
 **Export TikTok, YouTube, Instagram, X and Reddit comments, posts and search results to Excel or CSV from a side panel, and turn videos into text.** Open a post, click the icon. On a profile it exports the account's posts, on a search page the results for your keyword. It also saves pages as Markdown, on 28 platforms including Douyin, Xiaohongshu (RedNote), Bilibili and WeChat. You don't sign in to those platforms and need no cookies. Data comes from [DataXAPI](https://dataxapi.com/?ref=gh-comment-exporter-extension), paid per use: 100 YouTube comments cost about $0.01, and failed calls are not charged.
 
-[Download](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-chromium-1.1.1.zip) · [Free trial, up to 333 calls, no card](https://dataxapi.com/signin/?button=gh-comment-exporter-extension) · [About the extension](https://dataxapi.com/tools/browser-extension/?ref=gh-comment-exporter-extension)
+[Download](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-chromium-1.2.0.zip) · [Free trial, up to 333 calls, no card](https://dataxapi.com/signin/?button=gh-comment-exporter-extension) · [About the extension](https://dataxapi.com/tools/browser-extension/?ref=gh-comment-exporter-extension)
 
 ![The side panel lists what can be done with a video, each with about how much and the most it costs](screenshots/en-1.png)
 
@@ -131,7 +142,7 @@ The video and balance shown are samples; the prices are real.
 
 The first time, click “Sign in to DataXAPI”, sign in by email or Google on the page that opens, and click Approve. The panel signs in by itself.
 
-- Firefox 140 or later can load it for a session: download [dataxapi-firefox-1.1.1.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.1.1/dataxapi-firefox-1.1.1.zip), leave it zipped, open `about:debugging`, click “This Firefox”, then “Load Temporary Add-on…”, and choose the zip. Load it again after you close Firefox.
+- Firefox 140 or later can load it for a session: download [dataxapi-firefox-1.2.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-firefox-1.2.0.zip), leave it zipped, open `about:debugging`, click “This Firefox”, then “Load Temporary Add-on…”, and choose the zip. Load it again after you close Firefox.
 
 ### What you get
 
@@ -145,6 +156,17 @@ Name,Text,Likes,Replies
 ```
 
 Replies can come too, each under the comment it answers. Download Excel, CSV or Markdown, copy the table straight into Google Sheets, Excel or Lark, or copy the result with a question for your AI.
+
+### Small accounts that went viral, and an account's hits
+
+- Search on TikTok or X and the table has each author's followers, and how many times that number the views reached. Tick “Only viral posts by small accounts” to keep only those, highest first. The three limits can be changed.
+- Export an account's posts and a column says how many times its usual views or likes each one got: its own figure divided by the median of the other posts in the table.
+
+Both use what the export already brought, at no extra charge.
+
+![TikTok results for camping tips with only viral posts by small accounts kept](screenshots/en-4.png)
+
+Real results for “camping tips” on 2026-12-26, without the authors.
 
 ### What each platform gives, and what it costs
 
@@ -195,7 +217,7 @@ Export only public content you have the right to use. This is an independent pro
 
 ### Build it
 
-Node 24 and npm 11: `npm ci && npm run build`. The packages are in `apps/extension/dist`, identical file by file to those of v1.1.1.
+Node 24 and npm 11: `npm ci && npm run build`. The packages are in `apps/extension/dist`, identical file by file to those of v1.2.0.
 
 ## License
 

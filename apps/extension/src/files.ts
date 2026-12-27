@@ -4,7 +4,8 @@ import type { Item } from "./api.js";
 import { PLATFORMS } from "./platforms.js";
 import { gotOf, searchedOut, shortOf, threaded, type Job } from "./run.js";
 import { c, clock, figure, idOf, line, plain, sheetFrom, tableOf, when, words, type Column, type Lang, type Sheet } from "./sheet.js";
-import { saySearchedOut, sayShort, TEXT } from "./text.js";
+import { saySearchedOut, sayShort, sayWeighed, TEXT } from "./text.js";
+import { weighed } from "./viral.js";
 import { sayBill } from "./words.js";
 
 const COMMENTS: readonly Column[] = [
@@ -39,6 +40,11 @@ const POSTS: readonly Column[] = [
   c("链接", "Link", (row) => words(row.url), 40),
   c("发布时间", "Published", (row) => when(row.published_at), 17),
   c("作者", "Author", (row) => row.by, 16),
+  c("作者粉丝数", "Author's followers", (row) => row.fans, 11),
+  c("赞是粉丝的几倍", "Likes ÷ followers", (row) => row.over?.likes, 11),
+  c("播放是粉丝的几倍", "Views ÷ followers", (row) => row.over?.views, 11),
+  c("是这个账号平时的几倍（按赞）", "Times its usual likes", (row) => row.usual?.likes, 11),
+  c("是这个账号平时的几倍（按播放）", "Times its usual views", (row) => row.usual?.views, 11),
   c("时长（秒）", "Length (s)", (row) => (typeof row.ext?.duration === "number" ? Math.round(row.ext.duration) : null), 10),
   c("播放/阅读", "Views", (row) => figure(row.metrics?.views), 11),
   c("点赞", "Likes", (row) => figure(row.metrics?.likes) ?? figure(row.ext?.score), 9),
@@ -79,7 +85,7 @@ export function rowsOf(job: Job, lang: Lang, say: (error: { code: string }) => s
   }
   if (job.kind === "posts" || job.kind === "search") {
     const authors = new Set(job.rows.map((row) => row.author?.name ?? row.author?.username));
-    const rows = job.rows.map((row) => linked(job, row));
+    const rows = weighed(job).map(({ row }) => linked(job, row));
     return authors.size > 1 || job.kind === "search" ? rows.map((row) => ({ ...row, by: words(row.author?.name) ?? words(row.author?.username) })) : rows;
   }
   if (job.kind === "transcripts") return job.clips.map((clip) => ({ ...linked(job, clip.post), words: clip.state === "done" ? clip.text?.text : null, said: clip.error ? say(clip.error) : null }));
@@ -135,7 +141,7 @@ const fetchedAt = (job: Job): string => when(new Date(job.finishedAt ?? Date.now
 export function markdownOf(job: Job, lang: Lang, heading: string, say?: (error: { code: string }) => string): string {
   const short = shortOf(job);
   const source = lang === "zh" ? `数据来源：DataXAPI，取数时间 ${fetchedAt(job)}` : `Data source: DataXAPI, fetched at ${fetchedAt(job)}`;
-  return `${[bodyOf(job, lang, heading, say), "---\n", ...(short ? [`${sayShort(lang, short, job).join(" ")}\n`] : []), ...(searchedOut(job) ? [`${saySearchedOut(lang, job)}\n`] : []), `${sayBill(TEXT[lang], job)}\n`].join("\n")}\n${source}\n`;
+  return `${[bodyOf(job, lang, heading, say), "---\n", ...(short ? [`${sayShort(lang, short, job).join(" ")}\n`] : []), ...(searchedOut(job) ? [`${saySearchedOut(lang, job)}\n`] : []), ...sayWeighed(lang, job).map((each) => `${each}\n`), `${sayBill(TEXT[lang], job)}\n`].join("\n")}\n${source}\n`;
 }
 
 export function aboutOf(job: Job, lang: Lang, heading: string): [string, string][] {
@@ -145,6 +151,7 @@ export function aboutOf(job: Job, lang: Lang, heading: string): [string, string]
     [zh ? "说明" : "About", heading],
     [zh ? "链接" : "Link", job.link],
     [zh ? "条数" : "Rows", `${job.kind === "transcripts" ? job.clips.length : gotOf(job) + job.replyRows.length}${searchedOut(job) ? (zh ? `（${saySearchedOut(lang, job)}）` : ` (${saySearchedOut(lang, job)})`) : ""}`],
+    ...sayWeighed(lang, job).map((each, at): [string, string] => [at > 0 ? "" : zh ? "倍数" : "Multiples", each]),
     [zh ? "取数时间" : "Fetched at", fetchedAt(job)],
     [zh ? "时区" : "Time zone", Intl.DateTimeFormat().resolvedOptions().timeZone],
     ...(short ? [[zh ? "没取全" : "Not complete", sayShort(lang, short, job).join(" ")] as [string, string]] : []),

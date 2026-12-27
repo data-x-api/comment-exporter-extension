@@ -3,6 +3,7 @@
 import type { PageKind } from "./platforms.js";
 import type { Job, Short } from "./run.js";
 import type { Lang } from "./sheet.js";
+import { fansBy, usualBy, weighed, type By, type Limits } from "./viral.js";
 import { n, WORDS, type SharedWords } from "./words.js";
 
 const zh = {
@@ -31,7 +32,7 @@ const zh = {
   keepQuery: "带上网址里问号后面的部分（默认不发送。有些网页少了它会打开别的内容）",
   emptyTitle: "打开页面，再点一下插件图标",
   emptyText: "也可以把链接粘贴到上面。插件只看网址，不读页面内容，也不需要你登录目标平台。",
-  can: ["导出评论", "导出账号作品", "导出搜索结果", "视频转文字", "文章存成 Markdown"],
+  can: ["导出评论", "导出账号作品", "导出搜索结果", "找低粉爆款", "视频转文字", "文章存成 Markdown"],
   shortAsk: "这是短链接，看不出是哪一种。它是：",
   notThisPlatform: "这个页面可以存成 Markdown。评论、作品和转文字要在具体的作品页、主页或搜索结果页上用。",
 
@@ -46,6 +47,7 @@ const zh = {
     postsText: "标题、链接、发布时间和互动数，导出后可勾选视频转文字",
     search: "标题、链接、作者和互动数",
     searchText: "标题、链接、作者和互动数，导出后可勾选视频转文字",
+    searchFans: "标题、链接、作者粉丝数和互动数，导出后可以只留低粉爆款",
     transcript: "全文和带时间的分段",
     text: "标题、作者、正文和图片链接",
     textWeb: "网页的标题和正文",
@@ -86,11 +88,28 @@ const zh = {
     clips: (count: string) => `有 ${count} 条视频没有转成文字。`,
   },
   copiedPart: (count: number) => `已复制前 ${n(count)} 条`,
+
+  // What did better than one would expect (viral.ts).
+  by: { likes: "赞", views: "播放" } satisfies { [by in By]: string },
+  low: "只留低粉爆款，按倍数从高到低",
+  lowName: "低粉爆款",
+  lowFans: "粉丝不超过",
+  lowReach: (by: string) => `${by}不少于`,
+  lowTimes: (by: string) => `${by}至少是粉丝的`,
+  lowUnit: "倍",
+  lowCount: (count: number, all: number) => (count > 0 ? `${n(all)} 条里有 ${n(count)} 条` : `${n(all)} 条里没有一条够这几个门槛，放宽一个再看`),
+  lowSaid: (by: string, { fans, reach, times }: Limits, count: number, all: number) => `只留低粉爆款：粉丝不超过 ${n(fans)}，${by}不少于 ${n(reach)}，${by}至少是粉丝的 ${times} 倍；${n(all)} 条里有 ${n(count)} 条，按倍数从高到低排`,
+  fansHow: (by: string) => `“${by}是粉丝的几倍”：${by} ÷ 作者粉丝数，粉丝不到 100 的按 100 算`,
+  usualHow: (by: string) => `“是这个账号平时的几倍”：这条的${by} ÷ 表里其余作品的${by}的中位数`,
+  overFans: (fans: number, times: number | null) => `粉丝 ${n(fans)}${times === null ? "" : `，是粉丝的 ${n(times)} 倍`}`,
+  overUsual: (times: number) => `平时的 ${n(times)} 倍`,
   preview: "预览",
   prompt: {
     comments: "上面是一批评论。帮我分析：大家最关心什么、夸什么、抱怨什么，哪些评论值得回复？给我 3 条可以照着做的建议。",
     reviews: "上面是一批评价。帮我分析：买家最满意什么、最不满什么、反复提到哪些问题？给我 3 条可以照着做的建议。",
     posts: "上面是一个账号的作品列表。帮我分析：哪些选题、标题写法和发布时间的互动更高？给我 3 条可以照着做的建议。",
+    low: "上面是一个搜索词里粉丝不多却火了的内容，按倍数从高到低排。帮我分析：它们为什么能火，选题、标题和开头有什么共同点？给我 3 个可以照着拍的选题。",
+    usual: "上面是一个账号的作品列表，“是这个账号平时的几倍”越大，说明那条越是它的爆款。帮我分析：爆的那几条和其他的差在哪，选题、标题写法和发布时间有什么规律？给我 3 条可以照着做的建议。",
     search: "上面是一个搜索词的搜索结果。帮我分析：大家在讲什么，哪些选题和标题写法的互动更高，还有什么没人讲清楚？给我 3 条可以照着做的建议。",
     transcript: "上面是一条视频的文字稿。帮我总结要点，拆出开头、结构和结尾的写法。",
     transcripts: "上面是同一批视频的文字稿。帮我总结它们共同的选题、开头和结构，给我 3 条可以照着做的建议。",
@@ -138,7 +157,7 @@ const en: typeof zh = {
   keepQuery: "Send the part after the question mark too (off by default; some pages show something else without it)",
   emptyTitle: "Open a page, then click the extension",
   emptyText: "Or paste a link above. The extension only sees the address. It doesn't read the page, and you don't need to sign in to the platform.",
-  can: ["Export comments", "Export an account's posts", "Export search results", "Turn video into text", "Save articles as Markdown"],
+  can: ["Export comments", "Export an account's posts", "Export search results", "Find viral posts by small accounts", "Turn video into text", "Save articles as Markdown"],
   shortAsk: "A short link doesn't say what it points to. It is a:",
   notThisPlatform: "This page can be saved as Markdown. Comments, posts and transcripts work on a specific post, profile or search.",
 
@@ -152,6 +171,7 @@ const en: typeof zh = {
     postsText: "Title, link, publish time and engagement. Then pick videos to turn into text",
     search: "Title, link, author and engagement",
     searchText: "Title, link, author and engagement. Then pick videos to turn into text",
+    searchFans: "Title, link, engagement and the author's followers. Then keep only viral posts by small accounts",
     transcript: "The full text, and the same split by time",
     text: "Title, author, text and picture links",
     textWeb: "The page's title and text",
@@ -190,11 +210,27 @@ const en: typeof zh = {
     clips: (count) => `${count} videos were not turned into text.`,
   },
   copiedPart: (count) => `Copied the first ${n(count)}`,
+
+  by: { likes: "likes", views: "views" },
+  low: "Only viral posts by small accounts, highest multiple first",
+  lowName: "viral posts by small accounts",
+  lowFans: "Followers at most",
+  lowReach: (by) => `${by === "views" ? "Views" : "Likes"} at least`,
+  lowTimes: (by) => `${by === "views" ? "Views" : "Likes"} ÷ followers at least`,
+  lowUnit: "",
+  lowCount: (count, all) => (count > 0 ? `${n(count)} of ${n(all)}` : `None of the ${n(all)} pass all three. Loosen one`),
+  lowSaid: (by, { fans, reach, times }, count, all) => `Only viral posts by small accounts: at most ${n(fans)} followers, at least ${n(reach)} ${by}, ${by} at least ${times} times the followers; ${n(count)} of ${n(all)}, highest multiple first`,
+  fansHow: (by) => `${by === "views" ? "Views" : "Likes"} ÷ followers: fewer than 100 followers count as 100`,
+  usualHow: (by) => `Times its usual ${by}: this post's ${by} ÷ the median of the other posts in the table`,
+  overFans: (fans, times) => `${n(fans)} followers${times === null ? "" : `, ${n(times)}×`}`,
+  overUsual: (times) => `${n(times)}× its usual`,
   preview: "Preview",
   prompt: {
     comments: "Above is a set of comments. What do people care about most, what do they praise and complain about, and which comments deserve a reply? Give me three suggestions I can act on.",
     reviews: "Above is a set of reviews. What are buyers happiest and unhappiest with, and which problems keep coming up? Give me three suggestions I can act on.",
     posts: "Above is a list of one account's posts. Which topics, title styles and posting times get the most engagement? Give me three suggestions I can act on.",
+    low: "Above are the posts of one search that went viral from small accounts, highest multiple first. Why did they take off, and what do their topics, titles and openings have in common? Give me three ideas I could make.",
+    usual: "Above is a list of one account's posts. The higher \"Times its usual\", the more that post outdid the rest. What sets the hits apart in topic, title style and posting time? Give me three suggestions I can act on.",
     search: "Above are the results of one search. What are people talking about, which topics and title styles get the most engagement, and what has nobody explained well? Give me three suggestions I can act on.",
     transcript: "Above is the transcript of a video. Summarise its main points, then break down how it opens, how it is structured and how it ends.",
     transcripts: "Above are the transcripts of a set of videos. What do their topics, openings and structure have in common? Give me three suggestions I can act on.",
@@ -232,4 +268,13 @@ export function sayShort(lang: Lang, short: Short, job: Job): string[] {
     ...(short.threads > 0 ? [words.threads(n(short.threads), job.repliesCut === true)] : []),
     ...(short.clips > 0 ? [words.clips(n(short.clips))] : []),
   ];
+}
+
+// How the multiples in the table are worked out, and which rows were kept by them: under the files' tables and on the
+// screen alike.
+export function sayWeighed(lang: Lang, job: Job): string[] {
+  const t = TEXT[lang];
+  const [fans, usual] = [fansBy(job), usualBy(job)];
+  if (fans) return [...(job.low ? [t.lowSaid(t.by[fans], job.low, weighed(job).length, job.rows.length)] : []), t.fansHow(t.by[fans])];
+  return usual ? [t.usualHow(t.by[usual])] : [];
 }

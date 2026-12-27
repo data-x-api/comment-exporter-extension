@@ -65,7 +65,8 @@ export interface Page {
   // Its lists are the orders the endpoint has; `tabs` as with posts. `most`: how far one search was seen to go
   // (2026-12-25, to its end or as deep as customers page), so no size is offered that it does not reach. `say`: what
   // the results have not got, or how they differ from the page's.
-  search?: { lists: readonly PostList[]; transcript?: string; tabs?: RegExp; most: number; say?: Text };
+  // `fans`: the results say how many follow each author (viral.ts).
+  search?: { lists: readonly PostList[]; transcript?: string; tabs?: RegExp; most: number; fans?: true; say?: Text };
   // What this very address must not be offered: the endpoint would give something else than the page shows.
   without?: (url: URL) => readonly ("transcript" | "text" | "comments")[];
 }
@@ -74,6 +75,8 @@ export interface Platform {
   id: string;
   name: Text;
   pages: readonly Page[];
+  // Its works are weighed by their views, not their likes (viral.ts).
+  views?: true;
   // A post's address from its ID, for a list that brings posts without theirs.
   link?: (id: string) => string;
   // The app's short links: they say neither what they name nor which, so the person says which (of the pages whose
@@ -142,7 +145,7 @@ export const PLATFORMS: readonly Platform[] = [
         is: "search",
         at: [on("www.douyin.com douyin.com", /^\/(?:root\/|jingxuan\/)?search\/(?<query>.*\S.*?)\/?$/, { query: { type: /^(?!user$|live$)/ } })],
         example: "https://www.douyin.com/search/%E9%9C%B2%E8%90%A5%E8%A3%85%E5%A4%87?type=video",
-        search: { lists: orders("douyin.videos.search", ["latest", LATEST, /[?&]sort_type=2\b/], ["popular", LIKED, /[?&]sort_type=1\b/]), transcript: "douyin.videos.transcript.get", most: 500 },
+        search: { lists: orders("douyin.videos.search", ["latest", LATEST, /[?&]sort_type=2\b/], ["popular", LIKED, /[?&]sort_type=1\b/]), transcript: "douyin.videos.transcript.get", most: 500, fans: true },
       },
     ],
     hints: [{ at: on("www.douyin.com douyin.com", /^\/(?:root\/|jingxuan\/)?search\//), say: NOT_POSTS }],
@@ -348,6 +351,7 @@ export const PLATFORMS: readonly Platform[] = [
         search: {
           lists: orders("zhihu.posts.search", ["latest", LATEST, /[?&]sort=created_time\b/], ["popular", name("最多赞同", "Most upvoted"), /[?&]sort=upvoted_count\b/]),
           most: 100,
+          fans: true,
           say: name("取搜到的回答和文章，一个搜索词通常能取到 100 条左右。", "The answers and articles found. One search usually reaches about 100."),
         },
       },
@@ -371,6 +375,7 @@ export const PLATFORMS: readonly Platform[] = [
   {
     id: "youtube",
     name: name("YouTube", "YouTube"),
+    views: true,
     pages: [
       {
         is: "video",
@@ -417,6 +422,7 @@ export const PLATFORMS: readonly Platform[] = [
   {
     id: "tiktok",
     name: name("TikTok", "TikTok"),
+    views: true,
     pages: [
       {
         is: "post",
@@ -448,6 +454,7 @@ export const PLATFORMS: readonly Platform[] = [
           lists: orders("tiktok.videos.search", ["popular", LIKED], ["latest", LATEST]),
           transcript: "tiktok.videos.transcript.get",
           most: 200,
+          fans: true,
           say: name("一个搜索词通常能取到 150 条左右。", "One search usually reaches about 150."),
         },
       },
@@ -490,6 +497,7 @@ export const PLATFORMS: readonly Platform[] = [
   {
     id: "x",
     name: name("X（推特）", "X (Twitter)"),
+    views: true,
     pages: [
       { is: "article", at: [on("x.com www.x.com twitter.com", re(`^/(?:i|\\w+)/article/${ID}`))], example: "https://x.com/i/article/1905545699552375179", text: "x.posts.article.get" },
       {
@@ -515,6 +523,7 @@ export const PLATFORMS: readonly Platform[] = [
           tabs: /[?&]f=(media|image|video)\b/,
           transcript: "x.posts.transcript.get",
           most: 500,
+          fans: true,
           say: name("选“最新”时，一个搜索词通常能取到 100 条左右。", "In the newest order, one search usually reaches about 100."),
         },
       },
