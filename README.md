@@ -4,11 +4,13 @@
 
 支持抖音、小红书、B 站、公众号、视频号、快手、微博、TikTok、YouTube、Instagram、X、Reddit 等 28 个平台。不用登录这些平台，不用 Cookie。数据由 [DataXAPI](https://dataxapi.com/zh/?ref=gh-comment-exporter-extension) 取回，按次付费：抖音 100 条评论约 $0.01，失败不收费。
 
-[下载插件](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-chromium-1.2.0.zip) · [拿一个账户：免费试用最多 333 次，不用绑卡](https://dataxapi.com/zh/signin/?button=gh-comment-exporter-extension) · [介绍页](https://dataxapi.com/zh/tools/browser-extension/?ref=gh-comment-exporter-extension) · [English](#english)
+**不注册也能先用**：点“免费导出”，会打开网页并填好链接。抖音、B 站评论前 100 条，小红书评论前 20 条，每天次数有限。
+
+[下载插件](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.3.0/dataxapi-chromium-1.3.0.zip) · [拿一个账户：免费试用最多 333 次，不用绑卡](https://dataxapi.com/zh/signin/?button=gh-comment-exporter-extension) · [介绍页](https://dataxapi.com/zh/tools/browser-extension/?ref=gh-comment-exporter-extension) · [English](#english)
 
 ![侧边栏列出一条抖音视频能做的事：导出评论、视频转文字、存成 Markdown，每件都写着大约和最多多少钱](screenshots/zh-1.png)
 
-图里的视频和余额是示例，价格是真的。
+图里的视频是示例，价格是真的。
 
 ## 三步装好
 
@@ -16,9 +18,9 @@
 2. 点工具栏上的拼图图标，把 DataXAPI 固定住。
 3. 打开一条视频，点 DataXAPI 图标，在侧边栏里登录，点“开始”。
 
-打不开 GitHub 的话，从官网下载同一个包：[https://dataxapi.com/extension/dataxapi-chromium-1.2.0.zip](https://dataxapi.com/extension/dataxapi-chromium-1.2.0.zip)。
+打不开 GitHub 的话，从官网下载同一个包：[https://dataxapi.com/extension/dataxapi-chromium-1.3.0.zip](https://dataxapi.com/extension/dataxapi-chromium-1.3.0.zip)。
 
-第一次用要登录：点“登录 DataXAPI”，在打开的网页里用邮箱或谷歌登录，点“同意”，侧边栏会自动登录。
+不想注册，点“免费导出”就行。要导更多再登录：点“登录 DataXAPI”，在打开的网页里用邮箱或谷歌登录，点“同意”，侧边栏会自动登录。
 
 - Firefox：在 [Firefox 附加组件](https://addons.mozilla.org/firefox/addon/dataxapi/) 安装，要 140 以上的版本。
 
@@ -97,7 +99,7 @@
 ## 它读什么，存什么
 
 - 只在你点图标或“读取当前页”时，读当前页面的网址。不读页面内容，不记录你看过哪些网页。
-- 点“开始”后，把链接、其中的编号或搜索词发给 DataXAPI，取回公开内容。用不到你在抖音、小红书上的账号。
+- 点“开始”或“免费导出”后，把链接、其中的编号或搜索词发给 DataXAPI，取回公开内容。用不到你在抖音、小红书上的账号。
 - DataXAPI 的 Key 和最近 10 次导出存在你的电脑上，导出 7 天后自动删除，也可以随时清空。
 - 要的权限只有：当前标签页的网址（点图标时）、本机存储、侧边栏，以及访问 `api.dataxapi.com`。
 
@@ -120,7 +122,7 @@ git clone https://github.com/data-x-api/comment-exporter-extension && cd comment
 npm ci && npm run build
 ```
 
-Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps/extension/dist/firefox`，和 v1.2.0 发布的包逐个文件相同。
+Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps/extension/dist/firefox`，和 v1.3.0 发布的包逐个文件相同。
 
 代码都在 `apps/extension/src`：`platforms.ts` 是平台表，加一个平台就加一行；`run.ts` 是取数和计费；`panel.ts` 是侧边栏。插件里没有第三方库。
 
@@ -128,11 +130,13 @@ Chrome、Edge 用的在 `apps/extension/dist/chromium`，Firefox 用的在 `apps
 
 **Export TikTok, YouTube, Instagram, X and Reddit comments, posts and search results to Excel or CSV from a side panel, and turn videos into text.** Open a post, click the icon. On a profile it exports the account's posts, on a search page the results for your keyword. It also saves pages as Markdown, on 28 platforms including Douyin, Xiaohongshu (RedNote), Bilibili and WeChat. You don't sign in to those platforms and need no cookies. Data comes from [DataXAPI](https://dataxapi.com/?ref=gh-comment-exporter-extension), paid per use: 100 YouTube comments cost about $0.01, and failed calls are not charged.
 
-[Download](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-chromium-1.2.0.zip) · [Free trial, up to 333 calls, no card](https://dataxapi.com/signin/?button=gh-comment-exporter-extension) · [About the extension](https://dataxapi.com/tools/browser-extension/?ref=gh-comment-exporter-extension)
+**Try it without an account**: click Export free and the site opens with your link filled in. The first 100 comments of a post are free, with a daily limit.
+
+[Download](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.3.0/dataxapi-chromium-1.3.0.zip) · [Free trial, up to 333 calls, no card](https://dataxapi.com/signin/?button=gh-comment-exporter-extension) · [About the extension](https://dataxapi.com/tools/browser-extension/?ref=gh-comment-exporter-extension)
 
 ![The side panel lists what can be done with a video, each with about how much and the most it costs](screenshots/en-1.png)
 
-The video and balance shown are samples; the prices are real.
+The video shown is a sample; the prices are real.
 
 ### Install it in three steps
 
@@ -140,7 +144,7 @@ The video and balance shown are samples; the prices are real.
 2. Click the puzzle icon in the toolbar and pin DataXAPI.
 3. Open a video, click the DataXAPI icon, sign in in the side panel and click Start.
 
-The first time, click “Sign in to DataXAPI”, sign in by email or Google on the page that opens, and click Approve. The panel signs in by itself.
+No account needed for the free part. For more, click “Sign in to DataXAPI”, sign in by email or Google on the page that opens, and click Approve. The panel signs in by itself.
 
 - Firefox: install it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/dataxapi/), version 140 or later.
 
@@ -210,14 +214,14 @@ At the [current prices](https://dataxapi.com/pricing/?ref=gh-comment-exporter-ex
 - Each page is charged to your DataXAPI balance; no subscription. The smallest top-up is $10 and the balance doesn't expire.
 - Start shows about how much, and the most. A run stops at the most and never goes over it.
 - Stop at any time. What you have is kept. After a lost connection or a closed panel, open the export under Recent and click Continue; what was charged is not charged again.
-- It reads the address of the current page only when you click its icon or “Use this page”, never the page itself. When you click Start, it sends the link, the ID in it or the words you searched for to DataXAPI.
+- It reads the address of the current page only when you click its icon or “Use this page”, never the page itself. When you click Start or Export free, it sends the link, the ID in it or the words you searched for to DataXAPI.
 - Your key and last 10 exports stay on your computer; exports are deleted after 7 days. [Privacy policy](https://dataxapi.com/privacy/?ref=gh-comment-exporter-extension).
 
 Export only public content you have the right to use. This is an independent product, not affiliated with the platforms named here.
 
 ### Build it
 
-Node 24 and npm 11: `npm ci && npm run build`. The packages are in `apps/extension/dist`, identical file by file to those of v1.2.0.
+Node 24 and npm 11: `npm ci && npm run build`. The packages are in `apps/extension/dist`, identical file by file to those of v1.3.0.
 
 ## License
 

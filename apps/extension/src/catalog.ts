@@ -10,6 +10,8 @@ export interface Entry {
   // Items a page usually gives; absent where a call gives one thing.
   page?: number;
   price: Price;
+  // The site's page that gives the first of this list free, without an account, from the same link; absent: none does.
+  free?: { items: number; at: { readonly [lang in "zh" | "en"]?: string } };
 }
 export interface Price {
   // In millionths of a dollar: a call, and each minute recognised on top (video to text).

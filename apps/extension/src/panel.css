@@ -55,6 +55,8 @@ select{height:32px;padding:0 26px 0 10px;border:1px solid var(--line2);border-ra
 input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--blue)}
 .go{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .go .cost{font-size:13px;color:var(--ink2)}
+.free{padding:10px 12px;border-radius:9px;background:var(--sub)}
+.free b{display:block;font-weight:600;color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;border:1px solid transparent;border-radius:9px;background:var(--ink);color:#fff;font-weight:500;white-space:nowrap;transition:background .12s,border-color .12s}
 .btn:hover:not(:disabled){background:#2a2a30}
 .btn.line{border-color:var(--line2);background:var(--card);color:var(--ink)}

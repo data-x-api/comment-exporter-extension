@@ -2,6 +2,7 @@
 // stands around them is the shared shell's (shell.ts).
 import { consoleUrl } from "@dataxapi/definitions/urls";
 import type { Item } from "./api.js";
+import { browser } from "./browser.js";
 import { entry, money } from "./catalog.js";
 import { aboutOf, bodyOf, markdownOf, rowsOf, sheetOf } from "./files.js";
 import { login, type Login } from "./login.js";
@@ -152,6 +153,9 @@ function actionCard(target: Target, action: Action, index: number): HTMLElement 
   const minute = list ? (prices[list.list] ?? entry(list.list).price).minute : 0;
   const about = action.kind === "text" && target.platform.id === "web" ? t.about.textWeb : action.fans ? t.about.searchFans : (action.kind === "posts" || action.kind === "search") && action.transcript ? t.about[`${action.kind}Text`] : t.about[action.kind];
   const cost = !quote ? t.chooseFirst : paused ? t.paused : !priced ? t.checking : action.kind === "transcript" && minute > 0 ? t.costMinute(money(quote.about), money(quote.most), money(minute)) : t.cost(money(quote.about), money(quote.most));
+  // Without an account, the first of them are free on the site: its page opens with the link filled in.
+  const free = login() ? undefined : list && entry(list.list).free;
+  const freeAt = free?.at[lang];
   const options: Child[] = [];
   if (action.lists.length > 1)
     options.push(
@@ -169,8 +173,9 @@ function actionCard(target: Target, action: Action, index: number): HTMLElement 
     "section",
     { class: "card" },
     h("div", { class: "head" }, h("h3", null, jobName(action.kind, target.page.is, action.ofAuthor)), h("p", null, about)),
+    free && freeAt ? h("div", { class: "go free" }, h("span", { class: "cost" }, h("b", null, t.freeFirst(free.items)), t.freeWhere), button(t.freeStart, () => browser.tabs.create({ url: `${site(freeAt)}&url=${encodeURIComponent(target.link)}` }))) : null,
     options.length > 0 && h("div", { class: "opts" }, ...options),
-    h("div", { class: "go" }, h("span", { class: "cost" }, cost), button(t.start, () => begin(target, action, choice), { disabled: paused || !list || !priced || starting })),
+    h("div", { class: "go" }, h("span", { class: "cost" }, cost), button(t.start, () => begin(target, action, choice), { disabled: paused || !list || !priced || starting, ...(freeAt ? { class: "btn line" } : {}) })),
   );
 }
 

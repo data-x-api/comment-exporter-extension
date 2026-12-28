@@ -14,7 +14,7 @@ const zh = {
   // Asked once, before anything is used.
   consent: [
     ["网址", "你点插件图标时，读取当前页面的网址，认出它是视频、主页、文章还是搜索结果。平时不看你开了哪些网页。"],
-    ["取数", "你点“开始”后，把界面上显示的那个链接、其中的编号或搜索词发给 DataXAPI，取回你要的内容。不读页面内容。"],
+    ["取数", "你点“开始”或“免费导出”后，把界面上显示的那个链接、其中的编号或搜索词发给 DataXAPI，取回你要的内容。不读页面内容。"],
     ["登录", "DataXAPI 的 Key 存在这台电脑的浏览器里，不加密，只用来取数和扣费。公用电脑上用完请退出登录。"],
     ["结果", "最近 10 次导出存在这台电脑上，7 天后自动删除，也可以随时清空。"],
   ] as [string, string][],
@@ -66,6 +66,11 @@ const zh = {
   chooseFirst: "先选要取哪一类",
   cost: (about: string, most: string) => (about === most ? `最多 ${most}` : `约 ${about}，最多 ${most}`),
   costMinute: (call: string, short: string, minute: string) => `5 分钟内最多 ${short}，更长的每分钟再加 ${minute}，会先问你`,
+
+  // Without an account: the first ones free, on the site.
+  freeFirst: (count: number) => `前 ${n(count)} 条免费，不用注册`,
+  freeWhere: "在 DataXAPI 网页上导出，链接会自动填好",
+  freeStart: "免费导出",
 
   // While it runs.
   running: { open: "正在打开链接…", list: "正在取数…", replies: "正在取回复…", transcript: "正在转文字…", long: "视频较长，正在识别，通常要几分钟…", text: "正在读取正文…", transcripts: "正在批量转文字…" },
@@ -140,7 +145,7 @@ const en: typeof zh = {
 
   consent: [
     ["Address", "When you click the icon, it reads the address of the current page to tell a video, a profile, an article and a page of search results apart. It doesn't watch your other browsing."],
-    ["Fetching", "When you click Start, it sends the link you see here, or the ID or search words in it, to DataXAPI to fetch what you asked for. It doesn't read the page."],
+    ["Fetching", "When you click Start or Export free, it sends the link you see here, or the ID or search words in it, to DataXAPI to fetch what you asked for. It doesn't read the page."],
     ["Sign-in", "Your DataXAPI key is stored in this browser, unencrypted, and used only to fetch and pay. On a shared computer, sign out when you finish."],
     ["Results", "Your last 10 exports are stored on this computer and deleted after 7 days. You can clear them at any time."],
   ],
@@ -190,6 +195,10 @@ const en: typeof zh = {
   chooseFirst: "Choose which ones first",
   cost: (about, most) => (about === most ? `At most ${most}` : `About ${about}, at most ${most}`),
   costMinute: (_call, short, minute) => `At most ${short} up to 5 minutes. Longer videos add ${minute} a minute, and we ask you first`,
+
+  freeFirst: (count) => `First ${n(count)} free, no sign-up`,
+  freeWhere: "Opens on dataxapi.com with your link filled in",
+  freeStart: "Export free",
 
   running: { open: "Opening the link…", list: "Fetching…", replies: "Fetching replies…", transcript: "Turning it into text…", long: "This is a long video. It usually takes a few minutes…", text: "Reading the text…", transcripts: "Turning videos into text…" },
   got: (count) => `${n(count)} so far`,
