@@ -161,6 +161,8 @@ Name,Text,Likes,Replies
 
 Replies can come too, each under the comment it answers. Download Excel, CSV or Markdown, copy the table straight into Google Sheets, Excel or Lark, or copy the result with a question for your AI.
 
+Our [YouTube export walkthrough](https://dev.to/dataxapi/how-to-export-tiktok-and-youtube-comments-to-excel-or-csv-1j31) shows how we got 60 rows and how to count the ones with at least one Unicode letter in the CSV’s `Text` column.
+
 ### Small accounts that went viral, and an account's hits
 
 - Search on TikTok or X and the table has each author's followers, and how many times that number the views reached. Tick “Only viral posts by small accounts” to keep only those, highest first. The three limits can be changed.
