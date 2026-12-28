@@ -20,7 +20,7 @@
 
 第一次用要登录：点“登录 DataXAPI”，在打开的网页里用邮箱或谷歌登录，点“同意”，侧边栏会自动登录。
 
-- Firefox 140 以上可以临时装：下载 [dataxapi-firefox-1.2.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-firefox-1.2.0.zip)，不用解压。打开 `about:debugging`，点“此 Firefox”，再点“临时加载附加组件…”，选这个 zip。关掉 Firefox 后要重新加载一次。
+- Firefox：在 [Firefox 附加组件](https://addons.mozilla.org/firefox/addon/dataxapi/) 安装，要 140 以上的版本。
 
 ## 导出来是这样
 
@@ -142,7 +142,7 @@ The video and balance shown are samples; the prices are real.
 
 The first time, click “Sign in to DataXAPI”, sign in by email or Google on the page that opens, and click Approve. The panel signs in by itself.
 
-- Firefox 140 or later can load it for a session: download [dataxapi-firefox-1.2.0.zip](https://github.com/data-x-api/comment-exporter-extension/releases/download/v1.2.0/dataxapi-firefox-1.2.0.zip), leave it zipped, open `about:debugging`, click “This Firefox”, then “Load Temporary Add-on…”, and choose the zip. Load it again after you close Firefox.
+- Firefox: install it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/dataxapi/), version 140 or later.
 
 ### What you get
 
